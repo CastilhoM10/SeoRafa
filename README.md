@@ -12,6 +12,8 @@ Pré-requisitos: Node 24 LTS, pnpm (`corepack enable`), Docker.
 pnpm install
 cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d postgres
+pnpm --filter api db:migrate   # aplica as migrations
+pnpm --filter api db:seed      # dados do site atual (+ serviços [DEV] fora de produção)
 pnpm dev          # web em http://localhost:5173 · api em http://localhost:3333
 ```
 
