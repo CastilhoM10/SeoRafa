@@ -1,0 +1,20 @@
+:root {
+  --color-primary: #e2bb3d;
+  --color-gradient-from: #ffdb65;
+  --color-gradient-to: #f7aa1c;
+  --color-bg: #10100f;
+  --color-bg-alt: #141313;
+  --color-surface: #1c1b1a; /* cards/painéis — novo */
+  --color-text: #f6f6f6;
+  --color-text-muted: #a8a49c; /* novo */
+  --color-white: #ffffff;
+  /* estados — novos, validar o contraste */
+  --color-success: #4caf7a;
+  --color-danger: #e05a4f;
+  --color-warning: #e2a33d;
+  --color-slot-free: #2e7d52;
+  --color-slot-busy: #5a5650;
+  --color-slot-blocked: #3a3835;
+  --radius: 8px;
+  --shadow: 0 0 15px rgba(0, 0, 0, 0.25);
+}

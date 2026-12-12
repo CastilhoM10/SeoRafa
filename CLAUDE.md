@@ -1,0 +1,19 @@
+# CLAUDE.md
+
+A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes de qualquer tarefa
+(em especial a seção 24, "Instruções para o Claude").
+
+@PROJETO_SEORAFA.md
+
+## Notas de ambiente
+
+- **TypeScript fixado na 6.x**: o typescript-eslint ainda não suporta o TS 7. Atualize quando houver suporte.
+- Os pacotes do workspace (`@seorafa/shared`) exportam o código-fonte TS. A API é empacotada com `tsup`
+  (que embute o `shared`); o front é compilado pelo Vite.
+- O `.env` fica na raiz do repositório; a API o carrega em dev via `--env-file-if-exists`.
+- **Postgres de dev na porta 5434** (`POSTGRES_PORT`): a 5432 costuma estar ocupada por outros projetos locais.
+- **Prisma 7**: configuração em `apps/api/prisma.config.ts` (a URL do banco fica lá, não no schema), driver
+  adapter `@prisma/adapter-pg`, client gerado em `apps/api/src/generated/prisma` (fora do Git, gerado no
+  `postinstall`). Scripts: `pnpm --filter api db:migrate | db:deploy | db:seed | db:studio`.
+- Constraints que o Prisma não expressa (extensões, CHECKs, `appointments_no_overlap`) ficam em SQL manual
+  no fim da migration. Ao criar migrations novas, use `prisma migrate dev --create-only` e revise o SQL.

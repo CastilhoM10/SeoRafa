@@ -1,0 +1,23 @@
+# Dev only: Postgres for local development and integration tests.
+# Usage: docker compose -f docker-compose.dev.yml up -d postgres
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-seorafa}
+      POSTGRES_USER: ${POSTGRES_USER:-seorafa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-seorafa}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5434}:5432' # localhost only; 5434 avoids clashing with other local Postgres
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-seorafa} -d $${POSTGRES_DB:-seorafa}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata-dev: {}

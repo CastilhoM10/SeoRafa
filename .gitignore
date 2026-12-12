@@ -1,0 +1,31 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# GeoLite2 (fase 3) — nunca no Git
+*.mmdb
+
+# Playwright
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+
+# Obsidian (config local do vault)
+docs/.obsidian/workspace*.json
+docs/.trash/
+
+# Prisma generated client
+apps/api/src/generated/
