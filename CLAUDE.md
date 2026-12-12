@@ -17,3 +17,9 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   `postinstall`). Scripts: `pnpm --filter api db:migrate | db:deploy | db:seed | db:studio`.
 - Constraints que o Prisma não expressa (extensões, CHECKs, `appointments_no_overlap`) ficam em SQL manual
   no fim da migration. Ao criar migrations novas, use `prisma migrate dev --create-only` e revise o SQL.
+- **Testes da API** (Vitest projects): `*.test.ts` = unit (sem I/O); `*.int.test.ts` = integração contra o
+  banco `seorafa_test` (o Postgres de dev precisa estar no ar; o global setup roda `migrate deploy` e cada
+  teste limpa as tabelas com `resetDb`). Helpers em `apps/api/src/test/db.ts`. Rodar só um tipo:
+  `pnpm --filter api test:unit` / `test:int`. O CI sobe um Postgres próprio.
+- Serviços recebem dependências por factory (`createXService({ prisma, config, now })`): o relógio injetável
+  é o jeito de testar expirações sem esperar.
