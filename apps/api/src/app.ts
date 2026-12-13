@@ -8,6 +8,8 @@ import { registerErrorHandling } from './plugins/errors';
 import { registerPrisma } from './plugins/prisma';
 import { healthRoutes } from './modules/health/routes';
 import { authRoutes } from './modules/auth/routes';
+import { sessionRoutes } from './modules/auth/session-routes';
+import { registerAuth } from './plugins/auth';
 import { createAuthService } from './modules/auth/service';
 import { createGoogleOAuthClient, type GoogleOAuthClient } from './modules/auth/google';
 import { createIdTokenVerifier, type IdTokenVerifier } from './modules/auth/id-token';
@@ -69,6 +71,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
 
   registerErrorHandling(app);
   registerPrisma(app, env.DATABASE_URL);
+  registerAuth(app);
 
   const now = overrides.now ?? (() => new Date());
   const sessions = createSessionService({
@@ -97,6 +100,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
     (api) => {
       healthRoutes(api);
       authRoutes(api, { env, google, verifyIdToken, auth });
+      sessionRoutes(api, { cookieSecure: env.COOKIE_SECURE });
     },
     { prefix: '/api' },
   );

@@ -225,6 +225,26 @@ export function createSessionService({ prisma, config, now = () => new Date() }:
     });
   }
 
+  /**
+   * Logout: revokes the session owning either token, even if the access token already expired.
+   * Returns whether an active session was found.
+   */
+  async function revokeByTokens(
+    tokens: { accessToken?: string; refreshToken?: string },
+    reason: RevokeReason,
+  ): Promise<boolean> {
+    const or = [
+      ...(tokens.accessToken ? [{ accessHash: sha256(tokens.accessToken) }] : []),
+      ...(tokens.refreshToken ? [{ refreshHash: sha256(tokens.refreshToken) }] : []),
+    ];
+    if (or.length === 0) return false;
+    const res = await prisma.session.updateMany({
+      where: { OR: or, revokedAt: null },
+      data: { revokedAt: now(), revokedReason: reason },
+    });
+    return res.count > 0;
+  }
+
   async function revokeAllForUser(userId: string, reason: RevokeReason): Promise<number> {
     const res = await prisma.session.updateMany({
       where: { userId, revokedAt: null },
@@ -233,7 +253,7 @@ export function createSessionService({ prisma, config, now = () => new Date() }:
     return res.count;
   }
 
-  return { create, authenticate, refresh, revoke, revokeAllForUser };
+  return { create, authenticate, refresh, revoke, revokeByTokens, revokeAllForUser };
 }
 
 /** Another request rotated this token a moment ago; the client should retry with its new cookies. */

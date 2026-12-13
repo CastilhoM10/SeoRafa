@@ -897,7 +897,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.2 Seed com os dados do site atual
 - [x] 1.3 Lib crypto (token, sha256) + módulo de sessões
 - [x] 1.4 Google OAuth (state, PKCE, validação do ID token, `returnTo`)
-- [ ] 1.5 Refresh com rotação + detecção de reuso + logout + `/me`
+- [x] 1.5 Refresh com rotação + detecção de reuso + logout + `/me`
 - [ ] 1.6 Plugins `authenticate`, `requireRole`, checagem de Origin, rate limits
 
 **Agenda**
