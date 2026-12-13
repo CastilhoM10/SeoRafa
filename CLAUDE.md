@@ -11,9 +11,18 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
 - Os pacotes do workspace (`@seorafa/shared`) exportam o código-fonte TS. A API é empacotada com `tsup`
   (que embute o `shared`); o front é compilado pelo Vite.
 - O `.env` fica na raiz do repositório; a API o carrega em dev via `--env-file-if-exists`.
-- **Postgres de dev na porta 5434** (`POSTGRES_PORT`): a 5432 costuma estar ocupada por outros projetos locais.
+- **API em dev usa `node --watch --import tsx`, não `tsx watch`**: no Windows, o `tsx watch` trava na
+  inicialização quando roda junto com o Vite pelo `pnpm --parallel` (reproduzido 3/3; `node --watch` 3/3 ok).
+- **Portas de dev próprias** (as padrão costumam estar ocupadas por outros projetos locais): web **5180**
+  (`strictPort`), API 3333, Postgres **5434** (`POSTGRES_PORT`). O `pnpm dev` roda na **raiz** do repo.
 - **Prisma 7**: configuração em `apps/api/prisma.config.ts` (a URL do banco fica lá, não no schema), driver
   adapter `@prisma/adapter-pg`, client gerado em `apps/api/src/generated/prisma` (fora do Git, gerado no
   `postinstall`). Scripts: `pnpm --filter api db:migrate | db:deploy | db:seed | db:studio`.
 - Constraints que o Prisma não expressa (extensões, CHECKs, `appointments_no_overlap`) ficam em SQL manual
   no fim da migration. Ao criar migrations novas, use `prisma migrate dev --create-only` e revise o SQL.
+- **Testes da API** (Vitest projects): `*.test.ts` = unit (sem I/O); `*.int.test.ts` = integração contra o
+  banco `seorafa_test` (o Postgres de dev precisa estar no ar; o global setup roda `migrate deploy` e cada
+  teste limpa as tabelas com `resetDb`). Helpers em `apps/api/src/test/db.ts`. Rodar só um tipo:
+  `pnpm --filter api test:unit` / `test:int`. O CI sobe um Postgres próprio.
+- Serviços recebem dependências por factory (`createXService({ prisma, config, now })`): o relógio injetável
+  é o jeito de testar expirações sem esperar.
