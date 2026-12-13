@@ -10,9 +10,10 @@ export default function setup(): void {
       cwd: apiRoot,
       env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
       stdio: 'pipe',
+      encoding: 'utf8',
     });
   } catch (err) {
-    const output = (err as { stdout?: Buffer; stderr?: Buffer }).stderr?.toString() ?? '';
+    const output = (err as { stderr?: string }).stderr ?? '';
     throw new Error(
       `Could not migrate the test database (${TEST_DATABASE_URL}).\n` +
         `Is Postgres running? docker compose -f docker-compose.dev.yml up -d postgres\n\n${output}`,

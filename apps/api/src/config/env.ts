@@ -33,7 +33,7 @@ export const envSchema = z.object({
 
   DATABASE_URL: z.url(),
 
-  // Required from item 1.4 (Google OAuth) onwards
+  // Required in production. In dev, without them the login answers `login_error=unavailable`.
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
   GOOGLE_REDIRECT_URI: optional,
@@ -68,6 +68,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const env = parsed.data;
   if (env.NODE_ENV === 'production' && !env.COOKIE_SECURE) {
     throw new Error('COOKIE_SECURE must be true in production');
+  }
+  if (
+    env.NODE_ENV === 'production' &&
+    (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_REDIRECT_URI)
+  ) {
+    throw new Error(
+      'GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI are required in production',
+    );
   }
   return env;
 }

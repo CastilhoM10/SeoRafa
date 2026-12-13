@@ -21,8 +21,29 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...base, GOOGLE_CLIENT_ID: '' }).GOOGLE_CLIENT_ID).toBeUndefined();
   });
 
-  it('requires secure cookies in production', () => {
-    expect(() => loadEnv({ ...base, NODE_ENV: 'production' })).toThrow(/COOKIE_SECURE/);
-    expect(() => loadEnv({ ...base, NODE_ENV: 'production', COOKIE_SECURE: 'true' })).not.toThrow();
+  describe('production', () => {
+    const google = {
+      GOOGLE_CLIENT_ID: 'id.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'secret',
+      GOOGLE_REDIRECT_URI: 'https://seorafa.example/api/auth/google/callback',
+    };
+
+    it('requires secure cookies', () => {
+      expect(() => loadEnv({ ...base, ...google, NODE_ENV: 'production' })).toThrow(
+        /COOKIE_SECURE/,
+      );
+    });
+
+    it('requires the Google OAuth credentials', () => {
+      expect(() => loadEnv({ ...base, NODE_ENV: 'production', COOKIE_SECURE: 'true' })).toThrow(
+        /GOOGLE_CLIENT_ID/,
+      );
+    });
+
+    it('accepts a complete configuration', () => {
+      expect(() =>
+        loadEnv({ ...base, ...google, NODE_ENV: 'production', COOKIE_SECURE: 'true' }),
+      ).not.toThrow();
+    });
   });
 });

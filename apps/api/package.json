@@ -26,7 +26,9 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@seorafa/shared": "workspace:^",
+    "arctic": "^3.7.0",
     "fastify": "^5.12.8",
+    "jose": "^6.3.1",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
