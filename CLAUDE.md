@@ -11,6 +11,8 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
 - Os pacotes do workspace (`@seorafa/shared`) exportam o código-fonte TS. A API é empacotada com `tsup`
   (que embute o `shared`); o front é compilado pelo Vite.
 - O `.env` fica na raiz do repositório; a API o carrega em dev via `--env-file-if-exists`.
+- **API em dev usa `node --watch --import tsx`, não `tsx watch`**: no Windows, o `tsx watch` trava na
+  inicialização quando roda junto com o Vite pelo `pnpm --parallel` (reproduzido 3/3; `node --watch` 3/3 ok).
 - **Portas de dev próprias** (as padrão costumam estar ocupadas por outros projetos locais): web **5180**
   (`strictPort`), API 3333, Postgres **5434** (`POSTGRES_PORT`). O `pnpm dev` roda na **raiz** do repo.
 - **Prisma 7**: configuração em `apps/api/prisma.config.ts` (a URL do banco fica lá, não no schema), driver
