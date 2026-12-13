@@ -11,7 +11,8 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
 - Os pacotes do workspace (`@seorafa/shared`) exportam o código-fonte TS. A API é empacotada com `tsup`
   (que embute o `shared`); o front é compilado pelo Vite.
 - O `.env` fica na raiz do repositório; a API o carrega em dev via `--env-file-if-exists`.
-- **Postgres de dev na porta 5434** (`POSTGRES_PORT`): a 5432 costuma estar ocupada por outros projetos locais.
+- **Portas de dev próprias** (as padrão costumam estar ocupadas por outros projetos locais): web **5180**
+  (`strictPort`), API 3333, Postgres **5434** (`POSTGRES_PORT`). O `pnpm dev` roda na **raiz** do repo.
 - **Prisma 7**: configuração em `apps/api/prisma.config.ts` (a URL do banco fica lá, não no schema), driver
   adapter `@prisma/adapter-pg`, client gerado em `apps/api/src/generated/prisma` (fora do Git, gerado no
   `postinstall`). Scripts: `pnpm --filter api db:migrate | db:deploy | db:seed | db:studio`.
