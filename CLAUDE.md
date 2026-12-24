@@ -31,3 +31,9 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   usuário = `preHandler: [authenticate, perUserRateLimit(app, 'booking')]`, que soma ao global por IP.
   **Todo método que não é GET exige o header `Origin` = `APP_URL`** (CSRF): nos testes com `inject`, mande
   `headers: { origin: 'http://localhost:5173' }`. Rotas GET nunca podem mudar estado.
+- **Rotas do painel do dono**: registre dentro do bloco `/admin` em `app.ts`, que já aplica
+  `requireRole('owner')` ao escopo todo. O `admin-guard.int.test.ts` descobre sozinho todas as rotas
+  `/api/admin/*` e falha se alguma deixar visitante ou cliente passar. Validação: `parseOrThrow(schema, body)`
+  (400 `VALIDATION_ERROR` com `details` por campo); erros do Prisma via `lib/prisma-errors.ts`
+  (P2025 → 404, P2002 → 409, P2003 → 409 `IN_USE`). Nos testes, `loginAs(app, prisma, roles)` (em
+  `test/http.ts`) devolve um "navegador" já logado e que manda o `Origin`.

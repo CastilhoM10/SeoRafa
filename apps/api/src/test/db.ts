@@ -40,3 +40,44 @@ export async function createUser(
     },
   });
 }
+
+export async function createService(
+  prisma: PrismaClient,
+  data: { name?: string; priceCents?: number; durationMin?: number; active?: boolean } = {},
+) {
+  return prisma.service.create({
+    data: { name: 'Corte', priceCents: 4000, durationMin: 30, ...data },
+  });
+}
+
+let barberSeq = 0;
+export async function createBarber(
+  prisma: PrismaClient,
+  data: { name?: string; slug?: string; userId?: string; active?: boolean } = {},
+) {
+  barberSeq++;
+  return prisma.barber.create({
+    data: { name: `Barbeiro ${barberSeq}`, slug: `barbeiro-${barberSeq}-${Date.now()}`, ...data },
+  });
+}
+
+/** A confirmed appointment (FK to client, barber and service). */
+export async function createAppointment(
+  prisma: PrismaClient,
+  refs: { barberId: string; serviceId: string; clientId?: string },
+  startsAt = new Date('2027-01-05T13:00:00Z'),
+) {
+  const clientId = refs.clientId ?? (await createUser(prisma)).id;
+  return prisma.appointment.create({
+    data: {
+      clientId,
+      barberId: refs.barberId,
+      serviceId: refs.serviceId,
+      serviceName: 'Corte',
+      priceCents: 4000,
+      durationMin: 30,
+      startsAt,
+      endsAt: new Date(startsAt.getTime() + 30 * 60_000),
+    },
+  });
+}
