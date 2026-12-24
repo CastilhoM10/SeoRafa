@@ -22,6 +22,12 @@ import { createBarbersService } from './modules/barbers/service';
 import { barbersAdminRoutes } from './modules/barbers/admin-routes';
 import { createUsersService } from './modules/users/service';
 import { usersAdminRoutes } from './modules/users/admin-routes';
+import { createTimeBlocksService } from './modules/schedule/time-blocks.service';
+import { createRecurringBlocksService } from './modules/schedule/recurring-blocks.service';
+import { createClosedDaysService } from './modules/schedule/closed-days.service';
+import { scheduleAdminRoutes } from './modules/schedule/admin-routes';
+import { createSettingsService } from './modules/content/settings.service';
+import { settingsAdminRoutes } from './modules/content/admin-routes';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -124,6 +130,12 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
           servicesAdminRoutes(admin, createServicesService({ prisma: app.prisma }));
           barbersAdminRoutes(admin, createBarbersService({ prisma: app.prisma }));
           usersAdminRoutes(admin, createUsersService({ prisma: app.prisma }));
+          scheduleAdminRoutes(admin, {
+            timeBlocks: createTimeBlocksService({ prisma: app.prisma }),
+            recurringBlocks: createRecurringBlocksService({ prisma: app.prisma }),
+            closedDays: createClosedDaysService({ prisma: app.prisma, timeZone: env.TZ_BUSINESS }),
+          });
+          settingsAdminRoutes(admin, createSettingsService({ prisma: app.prisma }));
           done();
         },
         { prefix: '/admin' },

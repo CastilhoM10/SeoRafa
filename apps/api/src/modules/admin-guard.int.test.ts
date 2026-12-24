@@ -21,7 +21,11 @@ beforeAll(async () => {
     onRoute: ({ method, url }) => {
       if (!url.startsWith('/api/admin')) return;
       for (const m of [method].flat()) {
-        if (m !== 'HEAD') routes.push({ method: m, url: url.replace(/:id/g, SOME_ID) });
+        if (m === 'HEAD') continue;
+        routes.push({
+          method: m,
+          url: url.replace(/:id/g, SOME_ID).replace(/:date/g, '2027-01-05'),
+        });
       }
     },
   });
@@ -35,7 +39,8 @@ afterAll(async () => {
 
 describe('/api/admin guard', () => {
   it('discovers the admin routes', () => {
-    expect(routes.length).toBeGreaterThanOrEqual(13);
+    expect(routes.length).toBeGreaterThanOrEqual(27);
+    expect(routes).toContainEqual({ method: 'DELETE', url: '/api/admin/closed-days/2027-01-05' });
     expect(routes).toContainEqual({ method: 'PUT', url: `/api/admin/barbers/${SOME_ID}/user` });
   });
 
