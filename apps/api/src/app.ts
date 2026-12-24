@@ -7,8 +7,40 @@ import type { Env } from './config/env';
 import { registerErrorHandling } from './plugins/errors';
 import { registerPrisma } from './plugins/prisma';
 import { healthRoutes } from './modules/health/routes';
+import { authRoutes } from './modules/auth/routes';
+import { sessionRoutes } from './modules/auth/session-routes';
+import { registerAuth } from './plugins/auth';
+import { registerOriginCheck } from './plugins/origin-check';
+import { RATE_LIMITS } from './plugins/rate-limits';
+import { createAuthService } from './modules/auth/service';
+import { createGoogleOAuthClient, type GoogleOAuthClient } from './modules/auth/google';
+import { createIdTokenVerifier, type IdTokenVerifier } from './modules/auth/id-token';
+import { createSessionService, type SessionService } from './modules/security/sessions.service';
 
-export async function buildApp(env: Env): Promise<FastifyInstance> {
+declare module 'fastify' {
+  interface FastifyInstance {
+    sessions: SessionService;
+  }
+}
+
+/** Test seams: replace external services (Google) and the clock. */
+export interface AppOverrides {
+  google?: GoogleOAuthClient | null;
+  verifyIdToken?: IdTokenVerifier;
+  now?: () => Date;
+}
+
+function defaultGoogleClient(env: Env): GoogleOAuthClient | null {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = env;
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_REDIRECT_URI) return null;
+  return createGoogleOAuthClient({
+    clientId: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    redirectUri: GOOGLE_REDIRECT_URI,
+  });
+}
+
+export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<FastifyInstance> {
   const app = Fastify({
     trustProxy: env.TRUST_PROXY.length > 0 ? env.TRUST_PROXY : false,
     bodyLimit: 1024 * 1024, // 1 MB (multipart uploads get their own limit)
@@ -25,6 +57,14 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
         ],
         censor: '[redacted]',
       },
+      serializers: {
+        // OAuth callbacks carry the authorization code in the query string: keep it out of logs.
+        req: (req: { method: string; url: string; ip: string }) => ({
+          method: req.method,
+          url: req.url.startsWith('/api/auth/') ? req.url.split('?')[0] : req.url,
+          remoteAddress: req.ip,
+        }),
+      },
       ...(env.NODE_ENV === 'development' && {
         transport: { target: 'pino-pretty', options: { translateTime: 'HH:MM:ss' } },
       }),
@@ -33,15 +73,37 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
 
   registerErrorHandling(app);
   registerPrisma(app, env.DATABASE_URL);
+  registerAuth(app);
+
+  const now = overrides.now ?? (() => new Date());
+  const sessions = createSessionService({
+    prisma: app.prisma,
+    config: { accessTtlMin: env.ACCESS_TTL_MIN, refreshTtlDays: env.REFRESH_TTL_DAYS },
+    now,
+  });
+  app.decorate('sessions', sessions);
+
+  const google = overrides.google === undefined ? defaultGoogleClient(env) : overrides.google;
+  const verifyIdToken =
+    overrides.verifyIdToken ?? createIdTokenVerifier({ clientId: env.GOOGLE_CLIENT_ID ?? '' });
+  const auth = createAuthService({
+    prisma: app.prisma,
+    sessions,
+    superadminEmails: env.SUPERADMIN_EMAILS,
+    now,
+  });
 
   await app.register(helmet);
   await app.register(cors, { origin: [env.APP_URL], credentials: true });
   await app.register(cookie);
-  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
+  await app.register(rateLimit, { global: true, ...RATE_LIMITS.global });
+  registerOriginCheck(app, env.APP_URL);
 
   await app.register(
     (api) => {
       healthRoutes(api);
+      authRoutes(api, { env, google, verifyIdToken, auth });
+      sessionRoutes(api, { cookieSecure: env.COOKIE_SECURE });
     },
     { prefix: '/api' },
   );

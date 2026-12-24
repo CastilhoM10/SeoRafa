@@ -13,6 +13,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: seorafa_test
+          POSTGRES_USER: seorafa
+          POSTGRES_PASSWORD: seorafa
+        ports: ['5434:5432']
+        options: >-
+          --health-cmd "pg_isready -U seorafa -d seorafa_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL_TEST: postgresql://seorafa:seorafa@localhost:5434/seorafa_test
+
     steps:
       - uses: actions/checkout@v4
 
