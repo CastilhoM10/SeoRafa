@@ -33,6 +33,18 @@ const after = (a: string, b: string) => new Date(a).getTime() > new Date(b).getT
 
 // ── one-off blocks (time_blocks) ────────────────────────────────────────────
 
+function checkBlockRange(v: { startsAt: string; endsAt: string }, ctx: z.RefinementCtx): void {
+  if (!after(v.endsAt, v.startsAt)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['endsAt'],
+      message: 'O fim precisa ser depois do início',
+    });
+  } else if (new Date(v.endsAt).getTime() - new Date(v.startsAt).getTime() > MAX_BLOCK_MS) {
+    ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'Bloqueio de no máximo 1 ano' });
+  }
+}
+
 export const timeBlockCreateSchema = z
   .object({
     barberId: z.uuid().nullable(),
@@ -40,17 +52,7 @@ export const timeBlockCreateSchema = z
     endsAt: instantSchema,
     reason: nullableReason.optional().default(null),
   })
-  .superRefine((v, ctx) => {
-    if (!after(v.endsAt, v.startsAt)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['endsAt'],
-        message: 'O fim precisa ser depois do início',
-      });
-    } else if (new Date(v.endsAt).getTime() - new Date(v.startsAt).getTime() > MAX_BLOCK_MS) {
-      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'Bloqueio de no máximo 1 ano' });
-    }
-  });
+  .superRefine(checkBlockRange);
 export type TimeBlockCreateInput = z.input<typeof timeBlockCreateSchema>;
 
 /** Partial; the start/end order is checked against the stored block on the server. */
@@ -201,3 +203,42 @@ export const settingsUpdateSchema = settingsSchema
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'Informe ao menos uma regra');
 export type SettingsUpdateInput = z.input<typeof settingsUpdateSchema>;
+
+// ── the barber's own blocks (seção 9.4) ─────────────────────────────────────
+// No `barberId` here: the server always uses the caller's own barber. Strict, so a request
+// that tries to name another barber is refused instead of silently ignored.
+
+export const barberTimeBlockCreateSchema = z
+  .object({
+    startsAt: instantSchema,
+    endsAt: instantSchema,
+    reason: nullableReason.optional().default(null),
+  })
+  .strict()
+  .superRefine(checkBlockRange);
+export type BarberTimeBlockCreateInput = z.input<typeof barberTimeBlockCreateSchema>;
+
+export const barberTimeBlockListQuerySchema = z
+  .object({ from: instantSchema, to: instantSchema })
+  .strict()
+  .refine((q) => after(q.to, q.from), {
+    path: ['to'],
+    message: '`to` precisa ser depois de `from`',
+  })
+  .refine((q) => new Date(q.to).getTime() - new Date(q.from).getTime() <= MAX_LIST_RANGE_MS, {
+    path: ['to'],
+    message: 'Período de no máximo 1 ano',
+  });
+
+export const barberRecurringBlockCreateSchema = z
+  .object({
+    weekday: recurringFields.weekday,
+    startTime: recurringFields.startTime,
+    endTime: recurringFields.endTime,
+    validFrom: recurringFields.validFrom,
+    validUntil: recurringFields.validUntil.optional().default(null),
+    reason: recurringFields.reason.optional().default(null),
+  })
+  .strict()
+  .superRefine((v, ctx) => checkRecurring(v, ctx));
+export type BarberRecurringBlockCreateInput = z.input<typeof barberRecurringBlockCreateSchema>;

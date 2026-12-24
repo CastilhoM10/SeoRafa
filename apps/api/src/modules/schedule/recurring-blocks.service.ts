@@ -122,7 +122,16 @@ export function createRecurringBlocksService({ prisma }: RecurringBlocksDeps) {
     }
   }
 
-  return { list, create, update, remove };
+  /**
+   * Barber area: only his own block. A shop-wide block or another barber's one looks the same
+   * as one that does not exist.
+   */
+  async function removeForBarber(id: string, barberId: string): Promise<void> {
+    const res = await prisma.recurringBlock.deleteMany({ where: { id, barberId } });
+    if (res.count === 0) throw recurringBlockNotFound();
+  }
+
+  return { list, create, update, remove, removeForBarber };
 }
 
 export type RecurringBlocksService = ReturnType<typeof createRecurringBlocksService>;

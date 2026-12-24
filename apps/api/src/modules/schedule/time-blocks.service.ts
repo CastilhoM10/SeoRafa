@@ -3,7 +3,6 @@
  * closing early (`barberId: null`). Appointments already inside a new block are NOT
  * cancelled: the answer says how many there are, so the panel can warn the owner.
  *
- * Item 1.12 reuses this for the barber's own blocks, restricted to his barberId.
  */
 import type { z } from 'zod';
 import type {
@@ -136,7 +135,16 @@ export function createTimeBlocksService({ prisma }: TimeBlocksDeps) {
     }
   }
 
-  return { list, create, update, remove };
+  /**
+   * Barber area: only his own block. A shop-wide block or another barber's one looks the same
+   * as one that does not exist.
+   */
+  async function removeForBarber(id: string, barberId: string): Promise<void> {
+    const res = await prisma.timeBlock.deleteMany({ where: { id, barberId } });
+    if (res.count === 0) throw timeBlockNotFound();
+  }
+
+  return { list, create, update, remove, removeForBarber };
 }
 
 export type TimeBlocksService = ReturnType<typeof createTimeBlocksService>;

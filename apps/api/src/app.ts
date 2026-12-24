@@ -34,6 +34,9 @@ import { createPublicScheduleService } from './modules/booking/public-schedule.s
 import { publicRoutes } from './modules/public/routes';
 import { createAppointmentsService } from './modules/booking/appointments.service';
 import { myAppointmentsRoutes } from './modules/booking/me-routes';
+import { createAgendaService } from './modules/booking/agenda.service';
+import { createBarberSelfService } from './modules/barber-area/self.service';
+import { barberAreaRoutes } from './modules/barber-area/routes';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -117,7 +120,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
     now,
   });
 
-  // Domain services, created once and shared by the public and the admin routes.
+  // Domain services, created once and shared by the public, barber and admin routes.
   const prisma = app.prisma;
   const timeZone = env.TZ_BUSINESS;
   const settings = createSettingsService({ prisma });
@@ -130,6 +133,9 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
   const availability = createAvailabilityService({ prisma, settings, timeZone, now });
   const schedule = createPublicScheduleService({ prisma, timeZone });
   const appointments = createAppointmentsService({ prisma, availability, settings, timeZone, now });
+  const agenda = createAgendaService({ prisma, now });
+  const timeBlocks = createTimeBlocksService({ prisma });
+  const recurringBlocks = createRecurringBlocksService({ prisma });
 
   await app.register(helmet);
   await app.register(cors, { origin: [env.APP_URL], credentials: true });
@@ -154,6 +160,20 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
         { prefix: '/me' },
       );
 
+      // Barber area: the caller's own barber record only (guard + resolver inside).
+      void api.register(
+        (barber, _opts, done) => {
+          barberAreaRoutes(barber, {
+            self: createBarberSelfService({ prisma }),
+            agenda,
+            timeBlocks,
+            recurringBlocks,
+          });
+          done();
+        },
+        { prefix: '/barber' },
+      );
+
       // Owner panel. The guard is on the whole scope: no admin route can forget it.
       void api.register(
         (admin, _opts, done) => {
@@ -162,8 +182,8 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
           barbersAdminRoutes(admin, barbers);
           usersAdminRoutes(admin, createUsersService({ prisma }));
           scheduleAdminRoutes(admin, {
-            timeBlocks: createTimeBlocksService({ prisma }),
-            recurringBlocks: createRecurringBlocksService({ prisma }),
+            timeBlocks,
+            recurringBlocks,
             closedDays: createClosedDaysService({ prisma, timeZone }),
           });
           settingsAdminRoutes(admin, settings);

@@ -8,3 +8,4 @@ export * from './catalog';
 export * from './schedule';
 export * from './public';
 export * from './booking';
+export * from './agenda';

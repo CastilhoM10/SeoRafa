@@ -39,6 +39,11 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   `test/http.ts`) devolve um "navegador" já logado e que manda o `Origin`.
 - **Rotas do próprio usuário** (`/api/me/*`): registre no bloco `/me` em `app.ts`, que já aplica `authenticate`;
   a posse é checada no serviço (o recurso de outro usuário responde 404, igual a um inexistente).
+- **Rotas do barbeiro** (`/api/barber/*`): registradas por `barberAreaRoutes`, que aplica `requireRole('barber')` e
+  resolve o cadastro do barbeiro logado em `req.barberId` (conta sem cadastro → 403 `NOT_A_BARBER`). O id do barbeiro
+  **nunca** vem da requisição; os schemas de entrada são `.strict()` para recusar um `barberId` no corpo. O
+  `guard.int.test.ts` varre todas as rotas `/api/barber/*`. A agenda (`agenda.service.ts`) recebe o escopo explícito
+  (`{ barberId }` ou `'all'`), sem valor padrão.
 - **Agendamento**: a corrida entre clientes é resolvida pela constraint `appointments_no_overlap`
   (`isExclusionViolation` → 409 `SLOT_TAKEN`); o limite por cliente usa `pg_advisory_xact_lock` por cliente
   dentro da transação. Não troque por "checar e depois inserir" sem trava.

@@ -206,3 +206,23 @@ export type AdminUser = z.infer<typeof adminUserSchema>;
 
 export const adminUserPageSchema = paginated(adminUserSchema);
 export type AdminUserPage = z.infer<typeof adminUserPageSchema>;
+
+// ── the barber's own profile (seção 9.4) ────────────────────────────────────
+
+/**
+ * What a barber may change about himself. Decided with the owner (2026-12-24): the photo.
+ * Instagram is still "a confirmar" (Pendências), so it is not here yet.
+ */
+export const barberSelfUpdateSchema = z.object({ photoUrl: barberFields.photoUrl }).strict();
+export type BarberSelfUpdateInput = z.input<typeof barberSelfUpdateSchema>;
+
+export const barberProfileSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string(),
+  bio: z.string().nullable(),
+  instagram: z.string().nullable(),
+  photoUrl: z.string().nullable(),
+  active: z.boolean(),
+});
+export type BarberProfile = z.infer<typeof barberProfileSchema>;

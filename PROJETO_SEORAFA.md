@@ -467,8 +467,9 @@ Erro padrão: `{ "error": { "code": "SLOT_TAKEN", "message": "Horário indispon�
 ### 9.4 Barbeiro — `/api/barber`
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/appointments?from&to` | Minha agenda (com os dados do cliente) |
-| POST | `/appointments/:id/status` | `completed` / `no_show` |
+| GET/PATCH | `/profile` | Meu cadastro; o barbeiro altera só a própria foto |
+| GET | `/appointments?from&to` | Minha agenda (com nome e telefone do cliente; até 31 dias) |
+| POST | `/appointments/:id/status` | `completed` / `no_show`, só depois do horário de início (corrigível entre os dois) |
 | GET/POST/DELETE | `/blocks` | Meus bloqueios avulsos |
 | GET/POST/DELETE | `/recurring-blocks` | Meus bloqueios recorrentes |
 
@@ -906,7 +907,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.9 `availability()` pura + testes unitários
 - [x] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
 - [x] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
-- [ ] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
+- [x] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
 - [ ] 1.13 Rotas admin de agenda (lista, status, cancelar)
 - [ ] 1.14 Gerador de `.ics` + link do Google Agenda
 
@@ -977,7 +978,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [ ] Regra para falta?
 - [ ] Só quem foi atendido pode avaliar?
 - [ ] O dono também atende como barbeiro?
-- [x] O barbeiro edita a própria foto? **Sim** (confirmado em 2026-12-24; entra no item 1.12 ou 2.4). O Instagram: a confirmar
+- [x] O barbeiro edita a própria foto? **Sim** (confirmado em 2026-12-24; `PATCH /api/barber/profile` no item 1.12, upload no 2.4). O Instagram: a confirmar
 - [ ] O dono vê os logs de acesso? (padrão: não)
 - [ ] Domínio do site
 - [ ] Fotos novas da equipe e da fachada; o texto da história continua o mesmo?
