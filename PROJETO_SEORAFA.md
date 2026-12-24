@@ -901,7 +901,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.6 Plugins `authenticate`, `requireRole`, checagem de Origin, rate limits
 
 **Agenda**
-- [ ] 1.7 CRUD admin: serviços, barbeiros (+ serviços, expediente, vínculo de usuário)
+- [x] 1.7 CRUD admin: serviços, barbeiros (+ serviços, expediente, vínculo de usuário)
 - [ ] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
 - [ ] 1.9 `availability()` pura + testes unitários
 - [ ] 1.10 Endpoints públicos: content, barbers, services, availability, schedule

@@ -9,13 +9,19 @@ import { registerPrisma } from './plugins/prisma';
 import { healthRoutes } from './modules/health/routes';
 import { authRoutes } from './modules/auth/routes';
 import { sessionRoutes } from './modules/auth/session-routes';
-import { registerAuth } from './plugins/auth';
+import { registerAuth, requireRole } from './plugins/auth';
 import { registerOriginCheck } from './plugins/origin-check';
 import { RATE_LIMITS } from './plugins/rate-limits';
 import { createAuthService } from './modules/auth/service';
 import { createGoogleOAuthClient, type GoogleOAuthClient } from './modules/auth/google';
 import { createIdTokenVerifier, type IdTokenVerifier } from './modules/auth/id-token';
 import { createSessionService, type SessionService } from './modules/security/sessions.service';
+import { createServicesService } from './modules/services/service';
+import { servicesAdminRoutes } from './modules/services/admin-routes';
+import { createBarbersService } from './modules/barbers/service';
+import { barbersAdminRoutes } from './modules/barbers/admin-routes';
+import { createUsersService } from './modules/users/service';
+import { usersAdminRoutes } from './modules/users/admin-routes';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -28,6 +34,8 @@ export interface AppOverrides {
   google?: GoogleOAuthClient | null;
   verifyIdToken?: IdTokenVerifier;
   now?: () => Date;
+  /** Sees every route as it is registered (tests that sweep all routes). */
+  onRoute?: (route: { method: string | string[]; url: string }) => void;
 }
 
 function defaultGoogleClient(env: Env): GoogleOAuthClient | null {
@@ -71,6 +79,10 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
     },
   });
 
+  if (overrides.onRoute) {
+    const onRoute = overrides.onRoute;
+    app.addHook('onRoute', (r) => onRoute({ method: r.method, url: r.url }));
+  }
   registerErrorHandling(app);
   registerPrisma(app, env.DATABASE_URL);
   registerAuth(app);
@@ -104,6 +116,18 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
       healthRoutes(api);
       authRoutes(api, { env, google, verifyIdToken, auth });
       sessionRoutes(api, { cookieSecure: env.COOKIE_SECURE });
+
+      // Owner panel. The guard is on the whole scope: no admin route can forget it.
+      void api.register(
+        (admin, _opts, done) => {
+          admin.addHook('preHandler', requireRole('owner'));
+          servicesAdminRoutes(admin, createServicesService({ prisma: app.prisma }));
+          barbersAdminRoutes(admin, createBarbersService({ prisma: app.prisma }));
+          usersAdminRoutes(admin, createUsersService({ prisma: app.prisma }));
+          done();
+        },
+        { prefix: '/admin' },
+      );
     },
     { prefix: '/api' },
   );

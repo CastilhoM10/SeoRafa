@@ -1,9 +1,9 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
-import type { ApiError } from '@seorafa/shared';
+import type { ApiError, ApiErrorDetail } from '@seorafa/shared';
 import { AppError } from '../lib/app-error';
 
-function body(code: string, message: string): ApiError {
-  return { error: { code, message } };
+function body(code: string, message: string, details?: ApiErrorDetail[]): ApiError {
+  return { error: { code, message, ...(details && { details }) } };
 }
 
 export function registerErrorHandling(app: FastifyInstance): void {
@@ -13,7 +13,7 @@ export function registerErrorHandling(app: FastifyInstance): void {
 
   app.setErrorHandler((err: FastifyError, req, reply) => {
     if (err instanceof AppError) {
-      return reply.status(err.statusCode).send(body(err.code, err.message));
+      return reply.status(err.statusCode).send(body(err.code, err.message, err.details));
     }
 
     const status = err.statusCode ?? 500;
