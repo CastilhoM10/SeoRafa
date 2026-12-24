@@ -903,7 +903,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 **Agenda**
 - [x] 1.7 CRUD admin: serviços, barbeiros (+ serviços, expediente, vínculo de usuário)
 - [x] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
-- [ ] 1.9 `availability()` pura + testes unitários
+- [x] 1.9 `availability()` pura + testes unitários
 - [ ] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
 - [ ] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
 - [ ] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
@@ -973,6 +973,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [ ] Lista de serviços (preço e duração), se for entrar antes do painel
 - [ ] Antecedência mínima (padrão 1h), janela (30 dias), limite por cliente (2)
 - [ ] Confirmação automática ou manual?
+- [ ] Horários na **grade** a partir do início do expediente (padrão adotado no item 1.9: após um corte de 40 min às 9h, o próximo horário é 9h45) ou **logo após** o atendimento anterior (9h40)?
 - [ ] Regra para falta?
 - [ ] Só quem foi atendido pode avaliar?
 - [ ] O dono também atende como barbeiro?
