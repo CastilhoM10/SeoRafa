@@ -1,7 +1,7 @@
 # SeoRafa — Documento do Projeto
 
-> **Status:** pronto para iniciar o desenvolvimento · **Atualizado:** 2026-12-10
-> **Equipe:** Matheus Castilho (Castilho Solutions) + colega desenvolvedor
+> **Status:** em desenvolvimento (fase 1) · **Atualizado:** 2026-12-24
+> **Equipe:** Matheus Castilho (Castilho Solutions), desenvolvedor único
 > **Cliente:** Barbearia SeoRafa — R. São Paulo, 116, Vila Belvedere, Americana/SP
 >
 > Este arquivo é a **fonte única de verdade** do projeto. Coloque-o na raiz do repositório.
@@ -796,7 +796,7 @@ GOOGLE_REDIRECT_URI=http://localhost:3333/api/auth/google/callback
 COOKIE_SECURE=false                    # true em produção
 ACCESS_TTL_MIN=15
 REFRESH_TTL_DAYS=30
-SUPERADMIN_EMAILS=matheus.castilho@castilhosolutions.cloud,email-do-colega@exemplo.com
+SUPERADMIN_EMAILS=matheus.castilho@castilhosolutions.cloud
 
 # Supabase (só a API)
 SUPABASE_URL=
@@ -857,7 +857,7 @@ ESLint, Prettier, Tailwind CSS IntelliSense, Prisma, Docker, Error Lens, Obsidia
 - Datas: o backend trabalha em UTC; conversão de fuso só no cálculo de disponibilidade e na UI.
 - **Branches:** `main` (produção) · `develop` · `feat/<assunto>` · `fix/<assunto>`.
 - **Commits:** Conventional Commits (`feat(booking): add availability endpoint`).
-- **PR obrigatório** para a `develop`/`main`, com revisão do outro desenvolvedor e o CI verde.
+- **Fluxo solo:** uma branch `feat/*` por item → PR para a `develop` → merge com o CI verde. Sem revisão obrigatória (um desenvolvedor só); a `develop` vai para a `main` a cada entrega.
 - Toda decisão de arquitetura nova → ADR em `docs/03 - Decisões/`.
 
 ---
@@ -879,7 +879,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 > Siga em ordem. Cada item ≈ 1 PR pequeno.
 
 ### Fase 0 — Fundação
-- [ ] 0.1 Criar o repositório, convidar o colega, proteger a `main`
+- [x] 0.1 Criar o repositório (projeto solo: sem aprovação obrigatória nos PRs)
 - [x] 0.2 Monorepo pnpm (`apps/web`, `apps/api`, `packages/shared`) + TS strict + paths
 - [x] 0.3 ESLint + Prettier + husky + lint-staged
 - [x] 0.4 `docker-compose.dev.yml` (postgres) + `.env.example` + validação de envs
@@ -963,7 +963,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 | 004 | **Tokens opacos aleatórios, com hash SHA-256 no banco, refresh com rotação e detecção de reuso**, em cookies httpOnly. |
 | 005 | **Geolocalização por IP com MaxMind GeoLite2** (`.mmdb` local, atualizado pelo geoipupdate). |
 | 006 | **Tela de abertura** com tesoura 3D (R3F), só na 1ª visita, overlay sobre o site, com Pular e reduced-motion. Fase 2. |
-| 007 | **Stack padrão:** pnpm + Vite/React + Tailwind + Fastify + Prisma + Zod + Vitest. *(confirmar entre os desenvolvedores)* |
+| 007 | **Stack padrão:** pnpm + Vite/React + Tailwind + Fastify + Prisma + Zod + Vitest. *(em uso desde a fase 0)* |
 
 ---
 
@@ -982,11 +982,10 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [ ] Fotos novas da equipe e da fachada; o texto da história continua o mesmo?
 - [ ] Confirmar o descarte das imagens não usadas
 
-### Técnicas (entre os desenvolvedores)
-- [ ] Confirmar a stack padrão (ADR-007)
+### Técnicas
+- [x] Confirmar a stack padrão (ADR-007)
 - [ ] Canal dos alertas de segurança e dos lembretes
 - [ ] Deploy manual ou automático
-- [ ] Divisão de tarefas (sugestão: um no front, outro no back + infra)
 
 ---
 
