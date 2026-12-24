@@ -28,6 +28,10 @@ import { createClosedDaysService } from './modules/schedule/closed-days.service'
 import { scheduleAdminRoutes } from './modules/schedule/admin-routes';
 import { createSettingsService } from './modules/content/settings.service';
 import { settingsAdminRoutes } from './modules/content/admin-routes';
+import { createContentService } from './modules/content/content.service';
+import { createAvailabilityService } from './modules/booking/availability.service';
+import { createPublicScheduleService } from './modules/booking/public-schedule.service';
+import { publicRoutes } from './modules/public/routes';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -111,6 +115,19 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
     now,
   });
 
+  // Domain services, created once and shared by the public and the admin routes.
+  const prisma = app.prisma;
+  const timeZone = env.TZ_BUSINESS;
+  const settings = createSettingsService({ prisma });
+  const services = createServicesService({ prisma });
+  const barbers = createBarbersService({ prisma });
+  const content = createContentService({
+    prisma,
+    onInvalid: (key) => app.log.warn({ key }, 'site_content key invalid or missing: using default'),
+  });
+  const availability = createAvailabilityService({ prisma, settings, timeZone, now });
+  const schedule = createPublicScheduleService({ prisma, timeZone });
+
   await app.register(helmet);
   await app.register(cors, { origin: [env.APP_URL], credentials: true });
   await app.register(cookie);
@@ -122,20 +139,21 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
       healthRoutes(api);
       authRoutes(api, { env, google, verifyIdToken, auth });
       sessionRoutes(api, { cookieSecure: env.COOKIE_SECURE });
+      publicRoutes(api, { content, services, barbers, availability, schedule });
 
       // Owner panel. The guard is on the whole scope: no admin route can forget it.
       void api.register(
         (admin, _opts, done) => {
           admin.addHook('preHandler', requireRole('owner'));
-          servicesAdminRoutes(admin, createServicesService({ prisma: app.prisma }));
-          barbersAdminRoutes(admin, createBarbersService({ prisma: app.prisma }));
-          usersAdminRoutes(admin, createUsersService({ prisma: app.prisma }));
+          servicesAdminRoutes(admin, services);
+          barbersAdminRoutes(admin, barbers);
+          usersAdminRoutes(admin, createUsersService({ prisma }));
           scheduleAdminRoutes(admin, {
-            timeBlocks: createTimeBlocksService({ prisma: app.prisma }),
-            recurringBlocks: createRecurringBlocksService({ prisma: app.prisma }),
-            closedDays: createClosedDaysService({ prisma: app.prisma, timeZone: env.TZ_BUSINESS }),
+            timeBlocks: createTimeBlocksService({ prisma }),
+            recurringBlocks: createRecurringBlocksService({ prisma }),
+            closedDays: createClosedDaysService({ prisma, timeZone }),
           });
-          settingsAdminRoutes(admin, createSettingsService({ prisma: app.prisma }));
+          settingsAdminRoutes(admin, settings);
           done();
         },
         { prefix: '/admin' },

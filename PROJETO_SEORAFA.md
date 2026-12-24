@@ -857,7 +857,7 @@ ESLint, Prettier, Tailwind CSS IntelliSense, Prisma, Docker, Error Lens, Obsidia
 - Datas: o backend trabalha em UTC; conversão de fuso só no cálculo de disponibilidade e na UI.
 - **Branches:** `main` (produção) · `develop` · `feat/<assunto>` · `fix/<assunto>`.
 - **Commits:** Conventional Commits (`feat(booking): add availability endpoint`).
-- **Fluxo solo:** uma branch `feat/*` por item → PR para a `develop` → merge com o CI verde. Sem revisão obrigatória (um desenvolvedor só); a `develop` vai para a `main` a cada entrega.
+- **Fluxo solo:** cada item do checklist vira um commit direto na `develop` (sem PR), enviado com lint, typecheck, testes e build verdes; o CI roda a cada push. A `main` é produção e recebe a `develop` a cada entrega.
 - Toda decisão de arquitetura nova → ADR em `docs/03 - Decisões/`.
 
 ---
@@ -904,7 +904,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.7 CRUD admin: serviços, barbeiros (+ serviços, expediente, vínculo de usuário)
 - [x] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
 - [x] 1.9 `availability()` pura + testes unitários
-- [ ] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
+- [x] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
 - [ ] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
 - [ ] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
 - [ ] 1.13 Rotas admin de agenda (lista, status, cancelar)

@@ -2,7 +2,12 @@
  * Services catalog (owner panel). Prices in centavos.
  */
 import type { z } from 'zod';
-import type { AdminService, serviceCreateSchema, serviceUpdateSchema } from '@seorafa/shared';
+import type {
+  AdminService,
+  PublicService,
+  serviceCreateSchema,
+  serviceUpdateSchema,
+} from '@seorafa/shared';
 import { AppError } from '../../lib/app-error';
 import type { PrismaClient } from '../../lib/prisma';
 import { isForeignKeyViolation, isNotFound } from '../../lib/prisma-errors';
@@ -74,7 +79,16 @@ export function createServicesService({ prisma }: ServicesDeps) {
     }
   }
 
-  return { list, create, update, remove };
+  /** Active services only, without admin fields. */
+  async function listPublic(): Promise<PublicService[]> {
+    return prisma.service.findMany({
+      where: { active: true },
+      orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+      select: { id: true, name: true, description: true, priceCents: true, durationMin: true },
+    });
+  }
+
+  return { list, listPublic, create, update, remove };
 }
 
 export type ServicesService = ReturnType<typeof createServicesService>;

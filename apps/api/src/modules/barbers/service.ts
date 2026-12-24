@@ -7,6 +7,7 @@
 import type { z } from 'zod';
 import type {
   AdminBarber,
+  PublicBarber,
   barberCreateSchema,
   barberUpdateSchema,
   WorkingHour,
@@ -221,7 +222,35 @@ export function createBarbersService({ prisma }: BarbersDeps) {
     return get(id);
   }
 
-  return { list, get, create, update, remove, setServices, setWorkingHours, linkUser };
+  /**
+   * Active barbers with the ACTIVE services each one does. Never the linked account
+   * (e-mail, user id): this goes to /api/public.
+   */
+  async function listPublic(): Promise<PublicBarber[]> {
+    const rows = await prisma.barber.findMany({
+      where: { active: true },
+      orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        bio: true,
+        instagram: true,
+        photoUrl: true,
+        services: {
+          where: { service: { active: true } },
+          select: { serviceId: true },
+          orderBy: { serviceId: 'asc' },
+        },
+      },
+    });
+    return rows.map(({ services, ...b }) => ({
+      ...b,
+      serviceIds: services.map((s) => s.serviceId),
+    }));
+  }
+
+  return { list, listPublic, get, create, update, remove, setServices, setWorkingHours, linkUser };
 }
 
 const alreadyLinked = () =>
