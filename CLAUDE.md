@@ -37,3 +37,8 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   (400 `VALIDATION_ERROR` com `details` por campo); erros do Prisma via `lib/prisma-errors.ts`
   (P2025 → 404, P2002 → 409, P2003 → 409 `IN_USE`). Nos testes, `loginAs(app, prisma, roles)` (em
   `test/http.ts`) devolve um "navegador" já logado e que manda o `Origin`.
+- **Rotas do próprio usuário** (`/api/me/*`): registre no bloco `/me` em `app.ts`, que já aplica `authenticate`;
+  a posse é checada no serviço (o recurso de outro usuário responde 404, igual a um inexistente).
+- **Agendamento**: a corrida entre clientes é resolvida pela constraint `appointments_no_overlap`
+  (`isExclusionViolation` → 409 `SLOT_TAKEN`); o limite por cliente usa `pg_advisory_xact_lock` por cliente
+  dentro da transação. Não troque por "checar e depois inserir" sem trava.

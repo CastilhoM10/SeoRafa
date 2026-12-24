@@ -7,3 +7,4 @@ export * from './settings';
 export * from './catalog';
 export * from './schedule';
 export * from './public';
+export * from './booking';

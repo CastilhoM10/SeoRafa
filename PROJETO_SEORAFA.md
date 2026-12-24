@@ -905,7 +905,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
 - [x] 1.9 `availability()` pura + testes unitários
 - [x] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
-- [ ] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
+- [x] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
 - [ ] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
 - [ ] 1.13 Rotas admin de agenda (lista, status, cancelar)
 - [ ] 1.14 Gerador de `.ics` + link do Google Agenda

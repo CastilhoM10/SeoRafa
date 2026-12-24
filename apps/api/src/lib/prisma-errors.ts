@@ -13,3 +13,18 @@ export const isNotFound = (err: unknown) => isKnown(err, 'P2025');
 export const isUniqueViolation = (err: unknown) => isKnown(err, 'P2002');
 /** Foreign key constraint (e.g. deleting a service that appointments still reference). */
 export const isForeignKeyViolation = (err: unknown) => isKnown(err, 'P2003');
+
+/**
+ * Exclusion constraint (SQLSTATE 23P01), e.g. `appointments_no_overlap`. Prisma has no code of
+ * its own for it: the Postgres error comes inside `meta.driverAdapterError.cause`.
+ */
+export function isExclusionViolation(err: unknown, constraint: string): boolean {
+  if (!(err instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  const cause = (err.meta?.driverAdapterError as { cause?: { code?: unknown; message?: unknown } })
+    ?.cause;
+  return (
+    cause?.code === '23P01' &&
+    typeof cause.message === 'string' &&
+    cause.message.includes(constraint)
+  );
+}

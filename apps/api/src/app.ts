@@ -9,7 +9,7 @@ import { registerPrisma } from './plugins/prisma';
 import { healthRoutes } from './modules/health/routes';
 import { authRoutes } from './modules/auth/routes';
 import { sessionRoutes } from './modules/auth/session-routes';
-import { registerAuth, requireRole } from './plugins/auth';
+import { authenticate, registerAuth, requireRole } from './plugins/auth';
 import { registerOriginCheck } from './plugins/origin-check';
 import { RATE_LIMITS } from './plugins/rate-limits';
 import { createAuthService } from './modules/auth/service';
@@ -32,6 +32,8 @@ import { createContentService } from './modules/content/content.service';
 import { createAvailabilityService } from './modules/booking/availability.service';
 import { createPublicScheduleService } from './modules/booking/public-schedule.service';
 import { publicRoutes } from './modules/public/routes';
+import { createAppointmentsService } from './modules/booking/appointments.service';
+import { myAppointmentsRoutes } from './modules/booking/me-routes';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -127,6 +129,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
   });
   const availability = createAvailabilityService({ prisma, settings, timeZone, now });
   const schedule = createPublicScheduleService({ prisma, timeZone });
+  const appointments = createAppointmentsService({ prisma, availability, settings, timeZone, now });
 
   await app.register(helmet);
   await app.register(cors, { origin: [env.APP_URL], credentials: true });
@@ -140,6 +143,16 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
       authRoutes(api, { env, google, verifyIdToken, auth });
       sessionRoutes(api, { cookieSecure: env.COOKIE_SECURE });
       publicRoutes(api, { content, services, barbers, availability, schedule });
+
+      // The logged-in user's own data (any role).
+      void api.register(
+        (me, _opts, done) => {
+          me.addHook('preHandler', authenticate);
+          myAppointmentsRoutes(me, appointments);
+          done();
+        },
+        { prefix: '/me' },
+      );
 
       // Owner panel. The guard is on the whole scope: no admin route can forget it.
       void api.register(
