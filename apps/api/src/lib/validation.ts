@@ -15,3 +15,13 @@ export function parseOrThrow<T extends z.ZodType>(schema: T, data: unknown): z.o
     })),
   );
 }
+
+/** 400 VALIDATION_ERROR for rules checked after merging a partial update with the stored row. */
+export function validationError(details: { path: string; message: string }[]): AppError {
+  return new AppError(
+    'VALIDATION_ERROR',
+    400,
+    'Dados inválidos',
+    details.map((d) => ({ path: [d.path], message: d.message })),
+  );
+}

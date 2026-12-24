@@ -902,7 +902,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 
 **Agenda**
 - [x] 1.7 CRUD admin: serviços, barbeiros (+ serviços, expediente, vínculo de usuário)
-- [ ] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
+- [x] 1.8 CRUD: bloqueios (avulsos/recorrentes), dias fechados, settings
 - [ ] 1.9 `availability()` pura + testes unitários
 - [ ] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
 - [ ] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
@@ -976,7 +976,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [ ] Regra para falta?
 - [ ] Só quem foi atendido pode avaliar?
 - [ ] O dono também atende como barbeiro?
-- [ ] O barbeiro edita a própria foto/Instagram?
+- [x] O barbeiro edita a própria foto? **Sim** (confirmado em 2026-12-24; entra no item 1.12 ou 2.4). O Instagram: a confirmar
 - [ ] O dono vê os logs de acesso? (padrão: não)
 - [ ] Domínio do site
 - [ ] Fotos novas da equipe e da fachada; o texto da história continua o mesmo?
