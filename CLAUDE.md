@@ -26,3 +26,8 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   `pnpm --filter api test:unit` / `test:int`. O CI sobe um Postgres próprio.
 - Serviços recebem dependências por factory (`createXService({ prisma, config, now })`): o relógio injetável
   é o jeito de testar expirações sem esperar.
+- **Guardas das rotas** (`apps/api/src/plugins/`): `requireRole('owner')` já autentica (superadmin herda
+  owner; ninguém herda barber). Limites de requisição ficam em `RATE_LIMITS` (`rate-limits.ts`); limite por
+  usuário = `preHandler: [authenticate, perUserRateLimit(app, 'booking')]`, que soma ao global por IP.
+  **Todo método que não é GET exige o header `Origin` = `APP_URL`** (CSRF): nos testes com `inject`, mande
+  `headers: { origin: 'http://localhost:5173' }`. Rotas GET nunca podem mudar estado.

@@ -10,15 +10,14 @@ import type { MeResponse } from '@seorafa/shared';
 import { AppError } from '../../lib/app-error';
 import { authenticate, requireAuth } from '../../plugins/auth';
 import { ACCESS_COOKIE, clearSessionCookies, REFRESH_COOKIE, setSessionCookies } from './cookies';
-
-const REFRESH_RATE_LIMIT = { max: 30, timeWindow: '1 minute' } as const;
+import { RATE_LIMITS } from '../../plugins/rate-limits';
 
 const noStore = (reply: FastifyReply) => reply.header('Cache-Control', 'no-store');
 
 export function sessionRoutes(app: FastifyInstance, opts: { cookieSecure: boolean }): void {
   const secure = opts.cookieSecure;
 
-  app.post('/auth/refresh', { config: { rateLimit: REFRESH_RATE_LIMIT } }, async (req, reply) => {
+  app.post('/auth/refresh', { config: { rateLimit: RATE_LIMITS.refresh } }, async (req, reply) => {
     noStore(reply);
     const refreshToken = req.cookies[REFRESH_COOKIE];
     if (!refreshToken) throw new AppError('UNAUTHENTICATED', 401, 'Faça login para continuar');

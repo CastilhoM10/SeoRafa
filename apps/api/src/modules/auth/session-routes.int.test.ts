@@ -34,10 +34,17 @@ async function login(roles?: ('client' | 'barber' | 'owner' | 'superadmin')[]) {
 
 const me = (cookies: Record<string, string>) =>
   app.inject({ method: 'GET', url: '/api/auth/me', cookies });
+/** Browsers send Origin on every POST; the API refuses POSTs without it (CSRF). */
+const APP_ORIGIN = 'http://localhost:5173';
 const refresh = (cookies: Record<string, string>) =>
-  app.inject({ method: 'POST', url: '/api/auth/refresh', cookies });
+  app.inject({
+    method: 'POST',
+    url: '/api/auth/refresh',
+    cookies,
+    headers: { origin: APP_ORIGIN },
+  });
 const logout = (cookies: Record<string, string>) =>
-  app.inject({ method: 'POST', url: '/api/auth/logout', cookies });
+  app.inject({ method: 'POST', url: '/api/auth/logout', cookies, headers: { origin: APP_ORIGIN } });
 
 const errorCode = (res: LightMyRequestResponse) =>
   res.json<{ error: { code: string } }>().error.code;

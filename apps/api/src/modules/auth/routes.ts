@@ -26,6 +26,7 @@ import {
 import { IdTokenError, type IdTokenVerifier } from './id-token';
 import { sanitizeReturnTo, withLoginError, type LoginErrorCode } from './return-to';
 import { LoginError, type AuthService } from './service';
+import { RATE_LIMITS } from '../../plugins/rate-limits';
 
 export interface AuthRoutesDeps {
   env: Env;
@@ -34,8 +35,6 @@ export interface AuthRoutesDeps {
   verifyIdToken: IdTokenVerifier;
   auth: AuthService;
 }
-
-const LOGIN_RATE_LIMIT = { max: 10, timeWindow: '1 minute' } as const;
 
 const startQuery = z.object({ returnTo: z.string().optional() });
 const callbackQuery = z.object({
@@ -74,7 +73,7 @@ export function authRoutes(app: FastifyInstance, deps: AuthRoutesDeps): void {
   const fail = (reply: FastifyReply, returnTo: string, code: LoginErrorCode) =>
     reply.redirect(new URL(withLoginError(returnTo, code), env.APP_URL).toString(), 302);
 
-  app.get('/auth/google', { config: { rateLimit: LOGIN_RATE_LIMIT } }, (req, reply) => {
+  app.get('/auth/google', { config: { rateLimit: RATE_LIMITS.login } }, (req, reply) => {
     const query = startQuery.safeParse(req.query);
     const returnTo = sanitizeReturnTo(query.success ? query.data.returnTo : undefined);
 
@@ -97,7 +96,7 @@ export function authRoutes(app: FastifyInstance, deps: AuthRoutesDeps): void {
 
   app.get(
     '/auth/google/callback',
-    { config: { rateLimit: LOGIN_RATE_LIMIT } },
+    { config: { rateLimit: RATE_LIMITS.login } },
     async (req, reply) => {
       // Single use: always clear the temporary cookie.
       const tmp = parseOauthCookie(req.cookies[OAUTH_COOKIE]);

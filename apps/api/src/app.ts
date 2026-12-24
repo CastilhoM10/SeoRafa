@@ -10,6 +10,8 @@ import { healthRoutes } from './modules/health/routes';
 import { authRoutes } from './modules/auth/routes';
 import { sessionRoutes } from './modules/auth/session-routes';
 import { registerAuth } from './plugins/auth';
+import { registerOriginCheck } from './plugins/origin-check';
+import { RATE_LIMITS } from './plugins/rate-limits';
 import { createAuthService } from './modules/auth/service';
 import { createGoogleOAuthClient, type GoogleOAuthClient } from './modules/auth/google';
 import { createIdTokenVerifier, type IdTokenVerifier } from './modules/auth/id-token';
@@ -94,7 +96,8 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
   await app.register(helmet);
   await app.register(cors, { origin: [env.APP_URL], credentials: true });
   await app.register(cookie);
-  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
+  await app.register(rateLimit, { global: true, ...RATE_LIMITS.global });
+  registerOriginCheck(app, env.APP_URL);
 
   await app.register(
     (api) => {
