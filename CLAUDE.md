@@ -52,3 +52,7 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
 - **Agendamento**: a corrida entre clientes é resolvida pela constraint `appointments_no_overlap`
   (`isExclusionViolation` → 409 `SLOT_TAKEN`); o limite por cliente usa `pg_advisory_xact_lock` por cliente
   dentro da transação. Não troque por "checar e depois inserir" sem trava.
+- **3D da home** (`apps/web/src/features/razor3d`, ADR-009): use sempre `LazyRazor`, nunca importe `RazorStage`
+  direto (ele puxa o three e precisa ficar no pacote sob demanda). O `useCan3D` barra reduced-motion, economia de
+  dados e falta de WebGL; todo uso precisa de um `fallback` ou de uma tela que funcione sem 3D. Botões com recorte
+  (`btn-blade`) vêm do `buttonClasses`; o efeito magnético é o `MagneticLink` (só mouse).

@@ -970,6 +970,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 | 005 | **Geolocalização por IP com MaxMind GeoLite2** (`.mmdb` local, atualizado pelo geoipupdate). |
 | 006 | **Tela de abertura** com tesoura 3D (R3F), só na 1ª visita, overlay sobre o site, com Pular e reduced-motion. Fase 2. |
 | 007 | **Stack padrão:** pnpm + Vite/React + Tailwind + Fastify + Prisma + Zod + Vitest. *(em uso desde a fase 0)* |
+| 009 | **Navalha 3D na home** (R3F, pacote sob demanda, sem GSAP/Lenis); não carrega com reduced-motion, economia de dados ou sem WebGL. *(proposta)* |
 
 ---
 

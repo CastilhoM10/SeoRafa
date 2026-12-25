@@ -3,6 +3,7 @@ import { InstagramIcon, cn } from '@/components/ui';
 import { instagramUrl } from '@/lib/format';
 import { GALLERY_IMAGES } from '@/features/site/legacy-images';
 import { SECTION_ANCHORS } from '@/features/site/nav';
+import { useTiltGroup } from '@/features/site/useTiltGroup';
 import { SectionHeading } from './SectionHeading';
 
 /**
@@ -18,6 +19,7 @@ const FEATURED = new Map<number, string>([
 ]);
 
 export function GallerySection({ instagram }: { instagram: string }) {
+  const tilt = useTiltGroup<HTMLUListElement>();
   return (
     <section
       id={SECTION_ANCHORS.gallery.id}
@@ -26,30 +28,31 @@ export function GallerySection({ instagram }: { instagram: string }) {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading id="gallery-title">Nossos trabalhos</SectionHeading>
-        <ul className="grid grid-flow-dense grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <ul ref={tilt} className="grid grid-flow-dense grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
           {GALLERY_IMAGES.map((img, i) => {
             const featured = FEATURED.get(i);
             return (
               <li
                 key={img.src}
-                className={cn(
-                  'group overflow-hidden rounded-brand bg-surface',
-                  featured && `col-span-2 row-span-2 ${featured}`,
-                )}
+                data-tilt
+                className={cn('group', featured && `col-span-2 row-span-2 ${featured}`)}
               >
-                <img
-                  src={img.src}
-                  srcSet={img.srcSet}
-                  sizes={
-                    featured ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'
-                  }
-                  alt={`Trabalho da SeoRafa, foto ${i + 1} de ${GALLERY_IMAGES.length}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={640}
-                  height={640}
-                  className="aspect-square size-full object-cover transition-transform duration-700 ease-snappy motion-safe:group-hover:scale-[1.05]"
-                />
+                <div className="clip-reveal tilt-surface relative size-full overflow-hidden rounded-brand bg-surface">
+                  <img
+                    src={img.src}
+                    srcSet={img.srcSet}
+                    sizes={
+                      featured ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'
+                    }
+                    alt={`Trabalho da SeoRafa, foto ${i + 1} de ${GALLERY_IMAGES.length}`}
+                    loading="lazy"
+                    decoding="async"
+                    width={640}
+                    height={640}
+                    className="aspect-square size-full object-cover transition-transform duration-700 ease-snappy motion-safe:group-hover:scale-[1.05]"
+                  />
+                  <span aria-hidden="true" className="tilt-glare" />
+                </div>
               </li>
             );
           })}

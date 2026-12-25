@@ -1,7 +1,9 @@
-import { Link } from 'react-router';
+import { useRef, useState } from 'react';
+import { cn } from '@/components/ui';
 import type { PublicContent } from '@seorafa/shared';
-import { buttonClasses } from '@/components/ui';
+import { LazyRazor } from '@/features/razor3d/LazyRazor';
 import { HERO_IMAGE } from '@/features/site/legacy-images';
+import { MagneticLink } from './MagneticLink';
 
 /**
  * Full-height opening under the transparent header (-mt-16 + pt-16). The razor line crosses
@@ -9,6 +11,10 @@ import { HERO_IMAGE } from '@/features/site/legacy-images';
  * is the LCP: eager, high priority.
  */
 export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
+  // Half open: the classic display angle of a straight razor.
+  const open = useRef(0.72);
+  // With the razor in focus, the photo behind goes soft: a lens depth of field.
+  const [focus3d, setFocus3d] = useState(false);
   return (
     <section
       aria-labelledby="hero-title"
@@ -20,7 +26,10 @@ export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
         sizes={HERO_IMAGE.sizes}
         alt=""
         fetchPriority="high"
-        className="absolute inset-0 -z-10 size-full object-cover object-[60%_center]"
+        className={cn(
+          'hero-photo absolute inset-0 -z-10 size-full object-cover object-[60%_center] transition-[filter] duration-1000 ease-out',
+          focus3d && 'blur-[3px] brightness-[0.55] saturate-[0.8]',
+        )}
       />
       <div
         aria-hidden="true"
@@ -30,6 +39,10 @@ export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
         aria-hidden="true"
         className="absolute inset-0 -z-10 hidden bg-linear-to-r from-bg/85 via-bg/30 to-transparent md:block"
       />
+      {/* The 3D razor floats between the photo and the words (lazy, see LazyRazor). */}
+      <div className="absolute inset-0 -z-10">
+        <LazyRazor variant="hero" openRef={open} onShown={() => setFocus3d(true)} />
+      </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-14 sm:px-6 sm:pb-20">
         <h1
@@ -56,15 +69,12 @@ export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
             {hero.subtitle}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link to="/agendar" className={buttonClasses({ size: 'lg', block: true })}>
+            <MagneticLink to="/agendar" size="lg" block>
               {hero.ctaLabel}
-            </Link>
-            <Link
-              to="/agenda"
-              className={buttonClasses({ size: 'lg', variant: 'secondary', block: true })}
-            >
+            </MagneticLink>
+            <MagneticLink to="/agenda" size="lg" variant="secondary" block>
               Ver horários livres
-            </Link>
+            </MagneticLink>
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { instagramUrl } from '@/lib/format';
 import { usePublicBarbers } from '@/lib/public-api';
 import { LEGACY_TEAM_PHOTOS } from '@/features/site/legacy-images';
 import { SECTION_ANCHORS } from '@/features/site/nav';
+import { useTiltGroup } from '@/features/site/useTiltGroup';
 import { SectionHeading } from './SectionHeading';
 
 const initials = (name: string) =>
@@ -20,6 +21,7 @@ const initials = (name: string) =>
  */
 export function TeamSection() {
   const barbers = usePublicBarbers();
+  const tilt = useTiltGroup<HTMLUListElement>();
 
   return (
     <section
@@ -52,12 +54,19 @@ export function TeamSection() {
         )}
 
         {barbers.isSuccess && (
-          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
+          <ul
+            ref={tilt}
+            className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+          >
             {barbers.data.map((b) => {
               const photo = b.photoUrl ?? LEGACY_TEAM_PHOTOS[b.slug];
               return (
-                <li key={b.id} className="group w-[80%] shrink-0 snap-start sm:w-[46%] md:w-auto">
-                  <div className="relative overflow-hidden rounded-brand">
+                <li
+                  key={b.id}
+                  data-tilt
+                  className="group w-[80%] shrink-0 snap-start sm:w-[46%] md:w-auto"
+                >
+                  <div className="tilt-surface relative overflow-hidden rounded-brand">
                     {photo ? (
                       <img
                         src={photo}
@@ -83,6 +92,7 @@ export function TeamSection() {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-2 rounded-[calc(var(--radius)-4px)] border border-primary/0 transition-colors duration-300 group-hover:border-primary/40"
                     />
+                    <span aria-hidden="true" className="tilt-glare" />
                     <h3 className="absolute right-5 bottom-4 left-5 text-gold font-display text-3xl font-bold">
                       {b.name}
                     </h3>

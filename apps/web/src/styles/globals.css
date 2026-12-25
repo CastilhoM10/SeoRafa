@@ -209,6 +209,187 @@
     }
   }
 
+  /* ── Blade buttons ──────────────────────────────────────────────────────────
+     Two opposite corners cut on the diagonal, like the tip of a razor. The shape lives on
+     pseudo-elements (clip-path on the element itself would also cut its focus ring). On
+     hover a band of light sweeps across, the way light runs along a blade. */
+  .btn-blade {
+    isolation: isolate;
+    --notch: 10px;
+  }
+  .btn-blade.h-9 {
+    --notch: 7px;
+  }
+  .btn-blade::before,
+  .btn-blade::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(
+      var(--notch) 0,
+      100% 0,
+      100% calc(100% - var(--notch)),
+      calc(100% - var(--notch)) 100%,
+      0 100%,
+      0 var(--notch)
+    );
+    background-repeat: no-repeat;
+    transition:
+      background-position 750ms var(--ease-snappy),
+      background-color 150ms ease-out,
+      filter 150ms ease-out;
+  }
+  .btn-blade-primary::before,
+  .btn-blade-danger::before {
+    background-image:
+      linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.65) 50%, transparent 62%),
+      linear-gradient(135deg, var(--color-gradient-from), var(--color-gradient-to));
+    background-size:
+      260% 100%,
+      100% 100%;
+    background-position:
+      120% 0,
+      0 0;
+  }
+  .btn-blade-danger::before {
+    background-image:
+      linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.4) 50%, transparent 62%),
+      linear-gradient(var(--color-danger), var(--color-danger));
+  }
+  .btn-blade-primary::after,
+  .btn-blade-danger::after {
+    display: none;
+  }
+  /* Outline blade: a gold layer, and the fill 1px inside it. */
+  .btn-blade-secondary::before {
+    background: linear-gradient(135deg, var(--color-gradient-from), var(--color-gradient-to));
+    opacity: 0.75;
+  }
+  .btn-blade-secondary::after {
+    inset: 1px;
+    clip-path: polygon(
+      calc(var(--notch) - 0.5px) 0,
+      100% 0,
+      100% calc(100% - var(--notch) + 0.5px),
+      calc(100% - var(--notch) + 0.5px) 100%,
+      0 100%,
+      0 calc(var(--notch) - 0.5px)
+    );
+    background-color: var(--color-bg);
+    background-image: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(226 187 61 / 0.28) 50%,
+      transparent 62%
+    );
+    background-size: 260% 100%;
+    background-position: 120% 0;
+  }
+  @media (hover: hover) {
+    .btn-blade-primary:hover::before,
+    .btn-blade-danger:hover::before {
+      background-position:
+        -20% 0,
+        0 0;
+    }
+    .btn-blade-secondary:hover::after {
+      background-position: -20% 0;
+      background-color: #17150f;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-blade::before,
+    .btn-blade::after {
+      transition-property: background-color, filter;
+    }
+    .btn-blade:hover::before {
+      filter: brightness(1.08);
+    }
+  }
+
+  /* Magnetic hero buttons: the button follows the mouse a few pixels (--mx/--my, set by
+     MagneticLink) and the label rolls up to its copy. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .magnetic {
+      translate: var(--mx, 0) var(--my, 0);
+      transition:
+        translate 400ms var(--ease-snappy),
+        transform 150ms var(--ease-snappy);
+    }
+  }
+  .roll-label {
+    display: inline-grid;
+    overflow: hidden;
+    height: 1.5em;
+    line-height: 1.5em;
+  }
+  .roll-label > span {
+    grid-area: 1 / 1;
+    transition: transform 450ms var(--ease-snappy);
+  }
+  .roll-label > span + span {
+    transform: translateY(100%);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .magnetic:hover .roll-label > span {
+      transform: translateY(-100%);
+    }
+    .magnetic:hover .roll-label > span + span {
+      transform: translateY(0);
+    }
+  }
+
+  /* Hero photo parallax: it drifts down slower than the page as the hero scrolls away. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-photo {
+        animation: hero-parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+    }
+  }
+
+  /* Tilt + light reflection (useTiltGroup): the item keeps still, its surface turns. */
+  [data-tilt] {
+    perspective: 900px;
+  }
+  .tilt-surface {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 600ms var(--ease-snappy);
+  }
+  [data-tilting] .tilt-surface {
+    transition-duration: 150ms;
+  }
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--gx, 50%) var(--gy, 50%),
+      rgb(255 228 150 / 0.24),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+  [data-tilting] .tilt-glare {
+    opacity: 1;
+  }
+
+  /* Gallery photos open from a smaller crop as they scroll in (scroll-driven, where
+     supported; elsewhere they are simply there). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .clip-reveal {
+        animation: clip-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+
   /* Price board leader: the dotted run between a name and its price. */
   .leader {
     flex: 1;
@@ -229,6 +410,22 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+@keyframes hero-parallax {
+  from {
+    transform: translateY(0) scale(1.06);
+  }
+  to {
+    transform: translateY(14%) scale(1.06);
+  }
+}
+@keyframes clip-reveal {
+  from {
+    clip-path: inset(16% 16% 16% 16% round var(--radius));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius));
   }
 }
 @keyframes hero-wipe {
