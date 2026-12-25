@@ -918,7 +918,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 
 **Front**
 - [x] 1.15 Componentes base (Button, Card, Input, Select, Modal, Toast, Badge, Skeleton)
-- [ ] 1.16 Layout público + Header/Footer + seções da home (conteúdo do seed; galeria estática temporária)
+- [x] 1.16 Layout público + Header/Footer + seções da home (conteúdo do seed; galeria estática temporária)
 - [ ] 1.17 Auth no front (`useMe`, interceptor de refresh, guardas de rota)
 - [ ] 1.18 `/agendar` (stepper + login no meio do fluxo + tela de sucesso)
 - [ ] 1.19 `/agenda` pública

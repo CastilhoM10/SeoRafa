@@ -142,3 +142,27 @@
     }
   }
 }
+
+/* ── Reveal on scroll (useReveal) ───────────────────────────────────────────── */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 500ms ease,
+      transform 500ms var(--ease-snappy);
+  }
+  .reveal[data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      transform: none;
+    }
+  }
+  /* Sections land below the sticky header when reached through #anchors. */
+  .anchor-section {
+    scroll-margin-top: 5rem;
+  }
+}

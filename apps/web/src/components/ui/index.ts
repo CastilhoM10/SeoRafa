@@ -10,3 +10,4 @@ export { Skeleton, SkeletonText } from './Skeleton';
 export { Spinner } from './Spinner';
 export { Toaster } from './Toaster';
 export { toast, type ToastOptions } from './toast-store';
+export { InstagramIcon } from './InstagramIcon';

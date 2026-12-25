@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { RootLayout } from './RootLayout';
+import { PublicLayout } from './PublicLayout';
 import { HomePage } from '@/pages/public/HomePage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 
@@ -15,13 +15,15 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
-    element: <RootLayout />,
+    element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
       ...devRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
