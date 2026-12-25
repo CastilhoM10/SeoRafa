@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Runs in the browser and in Node: URL, URLSearchParams and TextEncoder exist in both.
+    "lib": ["ES2023", "DOM"]
+  },
   "include": ["src"]
 }

@@ -459,7 +459,7 @@ Erro padrão: `{ "error": { "code": "SLOT_TAKEN", "message": "Horário indispon�
 | GET | `/appointments` | Meus agendamentos |
 | POST | `/appointments` | Criar `{ barberId, serviceId, startsAt, note? }` |
 | POST | `/appointments/:id/cancel` | Cancelar (regra das 24h) |
-| GET | `/appointments/:id/ics` | Baixar o `.ics` |
+| GET | `/appointments/:id/ics` | Baixar o `.ics` (UTC, lembrete 1h antes; cancelado vem com `STATUS:CANCELLED`) |
 | GET/PUT/DELETE | `/review` | Minha avaliação (fase 2) |
 | GET | `/sessions` | Meus dispositivos (fase 3) |
 | DELETE | `/sessions/:id` | Encerrar um dispositivo (fase 3) |
@@ -588,7 +588,7 @@ Fastify: `trustProxy` apontando para o IP/rede do proxy (não `true` genérico).
 Stepper: **Serviço → Barbeiro → Dia → Horário → Confirmar**.
 - O estado fica na URL (`?service=&barber=&date=&time=`), para sobreviver ao redirecionamento do login.
 - "Confirmar" sem sessão → `/api/auth/google?returnTo=<url atual>`.
-- Sucesso → tela com resumo, botão **"Adicionar ao Google Agenda"** (link `https://calendar.google.com/calendar/render?action=TEMPLATE&text=...&dates=...&details=...&location=...`) e **"Baixar .ics"**.
+- Sucesso → tela com resumo, botão **"Adicionar ao Google Agenda"** (link `https://calendar.google.com/calendar/render?action=TEMPLATE&text=...&dates=...&details=...&location=...`) e **"Baixar .ics"**. O link e o arquivo usam o mesmo texto: `appointmentCalendarEvent` + `googleCalendarUrl` em `packages/shared`.
 - `409 SLOT_TAKEN` → mensagem amigável + recarregar os horários.
 
 ### 12.3 Componentes vindos do site atual
@@ -909,7 +909,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
 - [x] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
 - [x] 1.13 Rotas admin de agenda (lista, status, cancelar)
-- [ ] 1.14 Gerador de `.ics` + link do Google Agenda
+- [x] 1.14 Gerador de `.ics` + link do Google Agenda
 
 **Front**
 - [ ] 1.15 Componentes base (Button, Card, Input, Select, Modal, Toast, Badge, Skeleton)

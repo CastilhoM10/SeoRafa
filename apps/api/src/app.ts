@@ -35,6 +35,7 @@ import { publicRoutes } from './modules/public/routes';
 import { createAppointmentsService } from './modules/booking/appointments.service';
 import { myAppointmentsRoutes } from './modules/booking/me-routes';
 import { createAgendaService } from './modules/booking/agenda.service';
+import { createCalendarService } from './modules/booking/calendar.service';
 import { agendaAdminRoutes } from './modules/booking/admin-routes';
 import { createBarberSelfService } from './modules/barber-area/self.service';
 import { barberAreaRoutes } from './modules/barber-area/routes';
@@ -135,6 +136,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
   const schedule = createPublicScheduleService({ prisma, timeZone });
   const appointments = createAppointmentsService({ prisma, availability, settings, timeZone, now });
   const agenda = createAgendaService({ prisma, now });
+  const calendar = createCalendarService({ prisma, content, appUrl: env.APP_URL, timeZone, now });
   const timeBlocks = createTimeBlocksService({ prisma });
   const recurringBlocks = createRecurringBlocksService({ prisma });
 
@@ -155,7 +157,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
       void api.register(
         (me, _opts, done) => {
           me.addHook('preHandler', authenticate);
-          myAppointmentsRoutes(me, appointments);
+          myAppointmentsRoutes(me, appointments, calendar);
           done();
         },
         { prefix: '/me' },
