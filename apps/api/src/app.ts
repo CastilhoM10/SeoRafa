@@ -35,6 +35,7 @@ import { publicRoutes } from './modules/public/routes';
 import { createAppointmentsService } from './modules/booking/appointments.service';
 import { myAppointmentsRoutes } from './modules/booking/me-routes';
 import { createAgendaService } from './modules/booking/agenda.service';
+import { agendaAdminRoutes } from './modules/booking/admin-routes';
 import { createBarberSelfService } from './modules/barber-area/self.service';
 import { barberAreaRoutes } from './modules/barber-area/routes';
 
@@ -187,6 +188,7 @@ export async function buildApp(env: Env, overrides: AppOverrides = {}): Promise<
             closedDays: createClosedDaysService({ prisma, timeZone }),
           });
           settingsAdminRoutes(admin, settings);
+          agendaAdminRoutes(admin, agenda);
           done();
         },
         { prefix: '/admin' },

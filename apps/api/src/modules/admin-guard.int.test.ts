@@ -39,9 +39,13 @@ afterAll(async () => {
 
 describe('/api/admin guard', () => {
   it('discovers the admin routes', () => {
-    expect(routes.length).toBeGreaterThanOrEqual(27);
+    expect(routes.length).toBeGreaterThanOrEqual(30);
     expect(routes).toContainEqual({ method: 'DELETE', url: '/api/admin/closed-days/2027-01-05' });
     expect(routes).toContainEqual({ method: 'PUT', url: `/api/admin/barbers/${SOME_ID}/user` });
+    expect(routes).toContainEqual({
+      method: 'POST',
+      url: `/api/admin/appointments/${SOME_ID}/cancel`,
+    });
   });
 
   it('401 for visitors on every admin route', async () => {

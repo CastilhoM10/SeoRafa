@@ -476,7 +476,7 @@ Erro padrão: `{ "error": { "code": "SLOT_TAKEN", "message": "Horário indispon�
 ### 9.5 Dono — `/api/admin`
 | Recurso | Rotas |
 |---|---|
-| Agenda | `GET /appointments`, `POST /appointments/:id/status`, `POST /appointments/:id/cancel` |
+| Agenda | `GET /appointments?from&to&barberId?&status?` (até 31 dias, com os dados do cliente), `POST /appointments/:id/status` (mesmas regras do barbeiro), `POST /appointments/:id/cancel` (→ `cancelled_by_shop`, sem a regra das 24h; só pendente/confirmado) |
 | Serviços | CRUD `/services` |
 | Barbeiros | CRUD `/barbers`, `PUT /barbers/:id/services`, `PUT /barbers/:id/working-hours`, `PUT /barbers/:id/user` (vincular conta) |
 | Bloqueios | CRUD `/blocks`, `/recurring-blocks` (qualquer barbeiro ou a barbearia) |
@@ -908,7 +908,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.10 Endpoints públicos: content, barbers, services, availability, schedule
 - [x] 1.11 Criar/cancelar agendamento + limite por cliente + snapshot + 409 + testes de concorrência
 - [x] 1.12 Rotas do barbeiro (agenda própria, status, bloqueios) com checagem de posse
-- [ ] 1.13 Rotas admin de agenda (lista, status, cancelar)
+- [x] 1.13 Rotas admin de agenda (lista, status, cancelar)
 - [ ] 1.14 Gerador de `.ics` + link do Google Agenda
 
 **Front**

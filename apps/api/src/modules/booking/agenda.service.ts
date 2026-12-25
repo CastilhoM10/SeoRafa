@@ -7,13 +7,12 @@
  * appointment looks the same as one that does not exist) and the owner panel (item 1.13)
  * passes 'all'. There is no default, so a route cannot widen it by forgetting an argument.
  */
-import type { z } from 'zod';
-import type { AgendaAppointment, agendaQuerySchema, ShopResultStatus } from '@seorafa/shared';
+import type { AgendaAppointment, AppointmentStatus, ShopResultStatus } from '@seorafa/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { AppError } from '../../lib/app-error';
 import type { PrismaClient } from '../../lib/prisma';
 import { appointmentNotFound } from './appointments.service';
-import { canShopMark, hasStarted } from './rules';
+import { CANCELLABLE_STATUSES, canShopMark, hasStarted, isCancellableStatus } from './rules';
 
 export interface AgendaDeps {
   prisma: PrismaClient;
@@ -51,17 +50,21 @@ const invalidTransition = () =>
     'Não é possível marcar este agendamento com esse status',
   );
 
+const notCancellable = () =>
+  new AppError('NOT_CANCELLABLE', 409, 'Este agendamento não pode mais ser cancelado');
+
 export function createAgendaService({ prisma, now }: AgendaDeps) {
   /** Every appointment intersecting [from, to), cancelled ones included, soonest first. */
   async function list(
     scope: AgendaScope,
-    q: z.output<typeof agendaQuerySchema>,
+    q: { from: string; to: string; status?: AppointmentStatus },
   ): Promise<AgendaAppointment[]> {
     const rows = await prisma.appointment.findMany({
       where: {
         ...scopeWhere(scope),
         startsAt: { lt: new Date(q.to) },
         endsAt: { gt: new Date(q.from) },
+        ...(q.status && { status: q.status }),
       },
       include,
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
@@ -102,7 +105,40 @@ export function createAgendaService({ prisma, now }: AgendaDeps) {
     return toDto(updated);
   }
 
-  return { list, setStatus };
+  /**
+   * The shop cancels (seção 4.2: → cancelled_by_shop): no 24h rule, but only appointments
+   * still pending/confirmed. The slot is freed at once (the exclusion constraint ignores
+   * cancelled rows).
+   */
+  async function cancelByShop(
+    scope: AgendaScope,
+    id: string,
+    actorId: string,
+  ): Promise<AgendaAppointment> {
+    const current = await prisma.appointment.findFirst({ where: { id, ...scopeWhere(scope) } });
+    if (!current) throw appointmentNotFound();
+    if (!isCancellableStatus(current.status)) throw notCancellable();
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const res = await tx.appointment.updateMany({
+        where: { id, status: { in: [...CANCELLABLE_STATUSES] } },
+        data: { status: 'cancelled_by_shop', cancelledAt: now(), cancelledBy: actorId },
+      });
+      if (res.count === 0) throw notCancellable();
+      await tx.appointmentEvent.create({
+        data: {
+          appointmentId: id,
+          fromStatus: current.status,
+          toStatus: 'cancelled_by_shop',
+          actorId,
+        },
+      });
+      return tx.appointment.findUniqueOrThrow({ where: { id }, include });
+    });
+    return toDto(updated);
+  }
+
+  return { list, setStatus, cancelByShop };
 }
 
 export type AgendaService = ReturnType<typeof createAgendaService>;
