@@ -15,6 +15,7 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:3333' },
   },
   test: {
-    environment: 'node',
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
   },
 });

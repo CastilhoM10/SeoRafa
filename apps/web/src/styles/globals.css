@@ -21,6 +21,7 @@
   --color-muted: var(--color-text-muted);
   --color-success: var(--color-success);
   --color-danger: var(--color-danger);
+  --color-danger-text: var(--color-danger-text);
   --color-warning: var(--color-warning);
   --color-slot-free: var(--color-slot-free);
   --color-slot-busy: var(--color-slot-busy);
@@ -28,6 +29,9 @@
 
   --radius-brand: var(--radius);
   --shadow-brand: var(--shadow);
+
+  --ease-snappy: var(--ease-snappy);
+  --ease-drawer: var(--ease-drawer);
 
   --font-display: 'Cinzel', Georgia, serif;
   --font-sans: 'Poppins', system-ui, sans-serif;
@@ -48,11 +52,13 @@
     html {
       scroll-behavior: auto;
     }
+    /* Fewer, gentler animations — not none: keyframe motion stops, fades and colour changes
+       stay. Components put movement (scale, translate) behind motion-safe. */
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }
@@ -61,4 +67,78 @@
   background-image: linear-gradient(135deg, var(--color-gradient-from), var(--color-gradient-to));
   background-clip: text;
   color: transparent;
+}
+
+/* ── Modal (native <dialog>) ──────────────────────────────────────────────────
+   Centred, so it scales from the centre. Enter 200ms; exit faster (150ms). The exit runs
+   where transition-behavior: allow-discrete is supported; elsewhere it just disappears. */
+@layer components {
+  .ui-dialog {
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out,
+      overlay 150ms ease-out allow-discrete,
+      display 150ms ease-out allow-discrete;
+  }
+  .ui-dialog[open] {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-snappy);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  .ui-dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 150ms ease-out,
+      overlay 150ms ease-out allow-discrete,
+      display 150ms ease-out allow-discrete;
+  }
+  .ui-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0.65);
+    @starting-style {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-dialog,
+    .ui-dialog[open] {
+      transform: none;
+    }
+  }
+  html:has(.ui-dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* ── Toast ─────────────────────────────────────────────────────────────────
+     Enters from below (the side it lives on) and leaves the same way, faster. */
+  .ui-toast {
+    transition:
+      opacity 300ms ease,
+      transform 300ms var(--ease-snappy);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  .ui-toast[data-leaving] {
+    opacity: 0;
+    transform: translateY(100%);
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-toast,
+    .ui-toast[data-leaving] {
+      transform: none;
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
 }

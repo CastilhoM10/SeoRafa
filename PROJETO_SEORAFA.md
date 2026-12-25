@@ -617,15 +617,18 @@ Stepper: **Serviço → Barbeiro → Dia → Horário → Confirmar**.
   --color-text: #f6f6f6;
   --color-text-muted: #a8a49c;   /* novo */
   --color-white: #ffffff;
-  /* estados — novos, validar o contraste */
+  /* estados — contraste conferido no item 1.15 (WCAG AA) */
   --color-success: #4caf7a;
-  --color-danger:  #e05a4f;
+  --color-danger:  #e05a4f;      /* fundo/borda; texto escuro por cima (5,2:1) */
+  --color-danger-text: #ee857d; /* texto de erro: o danger dá só 4,7:1 na superfície */
   --color-warning: #e2a33d;
   --color-slot-free: #2e7d52;
   --color-slot-busy: #5a5650;
   --color-slot-blocked: #3a3835;
   --radius: 8px;
   --shadow: 0 0 15px rgba(0,0,0,.25);
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1); /* entradas e feedback */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 ```
 
@@ -637,6 +640,8 @@ Stepper: **Serviço → Barbeiro → Dia → Horário → Confirmar**.
 
 ### Estilo
 Escuro, elegante, com o dourado como destaque e um ar clássico de barbearia. Animações de entrada suaves (fade-up), respeitando `prefers-reduced-motion`.
+
+**Contraste (item 1.15):** todas as cores de texto passam AA (≥ 4,5:1) sobre `bg`, `bg-alt` e `surface`. Branco sobre `danger` reprova (3,7:1): use texto escuro. `slot-blocked` contra o fundo dá só 1,6:1 (indicador precisa de 3:1): resolver na agenda pública (item 1.19) com borda/textura ou outra cor.
 
 ---
 
@@ -912,7 +917,7 @@ Meta: cobertura alta no módulo `booking` e em `auth`; o resto conforme o bom se
 - [x] 1.14 Gerador de `.ics` + link do Google Agenda
 
 **Front**
-- [ ] 1.15 Componentes base (Button, Card, Input, Select, Modal, Toast, Badge, Skeleton)
+- [x] 1.15 Componentes base (Button, Card, Input, Select, Modal, Toast, Badge, Skeleton)
 - [ ] 1.16 Layout público + Header/Footer + seções da home (conteúdo do seed; galeria estática temporária)
 - [ ] 1.17 Auth no front (`useMe`, interceptor de refresh, guardas de rota)
 - [ ] 1.18 `/agendar` (stepper + login no meio do fluxo + tela de sucesso)

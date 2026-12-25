@@ -44,6 +44,11 @@ A fonte única de verdade do projeto é o documento abaixo. Leia-o inteiro antes
   **nunca** vem da requisição; os schemas de entrada são `.strict()` para recusar um `barberId` no corpo. O
   `guard.int.test.ts` varre todas as rotas `/api/barber/*`. A agenda (`agenda.service.ts`) recebe o escopo explícito
   (`{ barberId }` ou `'all'`), sem valor padrão.
+- **Front — componentes base** em `apps/web/src/components/ui` (importe de `@/components/ui`): Button (+ `buttonClasses`
+  para links), Card, Input/Textarea/Select (rótulo, dica e erro já ligados por `aria-*`), Modal (`<dialog>` nativo),
+  Badge, Skeleton e `toast()` (o `<Toaster />` já está no `App`). Vitrine só em dev: `/_ui`. Texto de erro usa
+  `text-danger-text`, nunca `text-danger`. Movimento (scale/translate) vai atrás de `motion-safe:`. Testes do web rodam no
+  jsdom com Testing Library (`src/test/setup.ts`).
 - **Agendamento**: a corrida entre clientes é resolvida pela constraint `appointments_no_overlap`
   (`isExclusionViolation` → 409 `SLOT_TAKEN`); o limite por cliente usa `pg_advisory_xact_lock` por cliente
   dentro da transação. Não troque por "checar e depois inserir" sem trava.

@@ -8,13 +8,17 @@
   --color-text: #f6f6f6;
   --color-text-muted: #a8a49c; /* novo */
   --color-white: #ffffff;
-  /* estados — novos, validar o contraste */
+  /* estados — contraste conferido (WCAG AA) no item 1.15 */
   --color-success: #4caf7a;
-  --color-danger: #e05a4f;
+  --color-danger: #e05a4f; /* fundo/borda; texto escuro por cima (5,2:1) */
+  --color-danger-text: #ee857d; /* texto de erro: 6,8:1 na superfície (o danger dá 4,7 e 3,9 tingido) */
   --color-warning: #e2a33d;
   --color-slot-free: #2e7d52;
   --color-slot-busy: #5a5650;
   --color-slot-blocked: #3a3835;
   --radius: 8px;
   --shadow: 0 0 15px rgba(0, 0, 0, 0.25);
+  /* movimento: entradas rápidas, sem ease-in */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
