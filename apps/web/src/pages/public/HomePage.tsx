@@ -21,7 +21,7 @@ function renderSection(id: SiteSection, c: PublicContent) {
     case 'team':
       return <TeamSection key={id} />;
     case 'gallery':
-      return <GallerySection key={id} />;
+      return <GallerySection key={id} instagram={c.contact.instagram} />;
     case 'contact':
       return <ContactSection key={id} contact={c.contact} hours={c.hours} />;
     case 'reviews':
@@ -51,11 +51,12 @@ export function HomePage() {
       {content.isPending && (
         <div
           aria-busy="true"
-          className="-mt-16 flex min-h-[88svh] flex-col items-center justify-center gap-6 px-4 pt-16"
+          className="mx-auto -mt-16 flex min-h-svh max-w-6xl flex-col justify-end gap-5 px-4 pt-16 pb-14 sm:px-6 sm:pb-20"
         >
           <span className="sr-only">Carregando…</span>
-          <Skeleton className="size-24 rounded-full" />
-          <Skeleton className="h-12 w-full max-w-md" />
+          <Skeleton className="h-14 w-full max-w-2xl" />
+          <Skeleton className="h-14 w-2/3 max-w-xl" />
+          <Skeleton className="mt-4 h-px w-full" />
           <Skeleton className="h-5 w-full max-w-sm" />
         </div>
       )}

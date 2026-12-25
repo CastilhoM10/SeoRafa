@@ -114,6 +114,10 @@ describe('HomePage', () => {
     expect(imgs).toHaveLength(17);
     for (const img of imgs) expect(img).toHaveAttribute('loading', 'lazy');
     expect(imgs[0]).toHaveAccessibleName('Trabalho da SeoRafa, foto 1 de 17');
+    expect(within(gallery).getByRole('link', { name: /Mais cortes no Instagram/ })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/seorafabarbearia/',
+    );
   });
 
   it('contact: maps, WhatsApp, phone and Instagram links, and the opening hours', async () => {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Button, Card, InstagramIcon, Skeleton, buttonClasses } from '@/components/ui';
+import { ArrowRight } from 'lucide-react';
+import { Button, InstagramIcon, Skeleton } from '@/components/ui';
 import { instagramUrl } from '@/lib/format';
 import { usePublicBarbers } from '@/lib/public-api';
 import { LEGACY_TEAM_PHOTOS } from '@/features/site/legacy-images';
@@ -13,6 +14,10 @@ const initials = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');
 
+/**
+ * Tall portraits with the name set over the photo. On phones they slide sideways (snap),
+ * so the whole team fits in one screen height; from md up, side by side.
+ */
 export function TeamSection() {
   const barbers = usePublicBarbers();
 
@@ -20,15 +25,16 @@ export function TeamSection() {
     <section
       id={SECTION_ANCHORS.team.id}
       aria-labelledby="team-title"
-      className="anchor-section bg-bg-alt py-20"
+      className="anchor-section bg-bg-alt py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading id="team-title" eyebrow="Equipe">
-          Nossos barbeiros
-        </SectionHeading>
+        <SectionHeading id="team-title">Nossos barbeiros</SectionHeading>
 
         {barbers.isPending && (
-          <div aria-busy="true" className="grid gap-6 sm:grid-cols-3">
+          <div
+            aria-busy="true"
+            className="grid grid-cols-[repeat(3,80%)] gap-4 overflow-hidden md:grid-cols-3"
+          >
             <span className="sr-only">Carregando a equipe…</span>
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="aspect-[3/4] w-full" />
@@ -37,7 +43,7 @@ export function TeamSection() {
         )}
 
         {barbers.isError && (
-          <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex flex-col items-start gap-3">
             <p className="text-muted">Não foi possível carregar a equipe.</p>
             <Button variant="secondary" size="sm" onClick={() => void barbers.refetch()}>
               Tentar de novo
@@ -46,12 +52,12 @@ export function TeamSection() {
         )}
 
         {barbers.isSuccess && (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
             {barbers.data.map((b) => {
               const photo = b.photoUrl ?? LEGACY_TEAM_PHOTOS[b.slug];
               return (
-                <li key={b.id}>
-                  <Card className="flex h-full flex-col overflow-hidden p-0">
+                <li key={b.id} className="group w-[80%] shrink-0 snap-start sm:w-[46%] md:w-auto">
+                  <div className="relative overflow-hidden rounded-brand">
                     {photo ? (
                       <img
                         src={photo}
@@ -59,42 +65,55 @@ export function TeamSection() {
                         loading="lazy"
                         width={480}
                         height={640}
-                        className="aspect-[3/4] w-full object-cover"
+                        className="aspect-[3/4] w-full object-cover transition-transform duration-500 ease-snappy motion-safe:group-hover:scale-[1.04]"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="flex aspect-[3/4] w-full items-center justify-center bg-bg text-gold font-display text-5xl font-bold"
+                        className="flex aspect-[3/4] w-full items-center justify-center bg-bg text-gold font-display text-6xl font-bold"
                       >
                         {initials(b.name)}
                       </div>
                     )}
-                    <div className="flex flex-1 flex-col gap-3 p-5">
-                      <h3 className="text-gold font-display text-xl font-bold">{b.name}</h3>
-                      {b.bio && <p className="text-sm text-muted">{b.bio}</p>}
-                      <div className="mt-auto flex items-center justify-between gap-3">
-                        {b.instagram ? (
-                          <a
-                            href={instagramUrl(b.instagram)}
-                            target="_blank"
-                            rel="noopener"
-                            className="flex items-center gap-1.5 text-sm text-muted hover:text-text"
-                          >
-                            <InstagramIcon aria-hidden="true" className="size-4" />@{b.instagram}
-                          </a>
-                        ) : (
-                          <span />
-                        )}
-                        <Link
-                          to={`/agendar?barber=${b.id}`}
-                          className={buttonClasses({ size: 'sm', variant: 'secondary' })}
-                          aria-label={`Agendar com ${b.name}`}
-                        >
-                          Agendar
-                        </Link>
-                      </div>
-                    </div>
-                  </Card>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-linear-to-t from-bg via-bg/10 to-transparent"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2 rounded-[calc(var(--radius)-4px)] border border-primary/0 transition-colors duration-300 group-hover:border-primary/40"
+                    />
+                    <h3 className="absolute right-5 bottom-4 left-5 text-gold font-display text-3xl font-bold">
+                      {b.name}
+                    </h3>
+                  </div>
+                  {b.bio && <p className="mt-3 text-sm text-muted">{b.bio}</p>}
+                  <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+                    {b.instagram ? (
+                      <a
+                        href={instagramUrl(b.instagram)}
+                        target="_blank"
+                        rel="noopener"
+                        className="flex min-w-0 items-center gap-1.5 rounded-brand py-1 text-muted hover:text-text"
+                      >
+                        <InstagramIcon aria-hidden="true" className="size-4 shrink-0" />
+                        <span className="truncate">@{b.instagram}</span>
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                    <Link
+                      to={`/agendar?barber=${b.id}`}
+                      aria-label={`Agendar com ${b.name}`}
+                      className="group/cta inline-flex shrink-0 items-center gap-1.5 rounded-brand py-1 font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      Agendar
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-4 transition-transform duration-200 ease-snappy motion-safe:group-hover/cta:translate-x-1"
+                      />
+                    </Link>
+                  </div>
                 </li>
               );
             })}

@@ -1,14 +1,18 @@
 import { Link } from 'react-router';
 import type { PublicContent } from '@seorafa/shared';
 import { buttonClasses } from '@/components/ui';
-import { HERO_IMAGE, LOGO_SRC } from '@/features/site/legacy-images';
+import { HERO_IMAGE } from '@/features/site/legacy-images';
 
-/** Full-height, under the transparent header (-mt-16 + pt-16). The image is the LCP: eager. */
+/**
+ * Full-height opening under the transparent header (-mt-16 + pt-16). The razor line crosses
+ * the screen once and the title appears behind its edge (globals.css, .hero-cut). The photo
+ * is the LCP: eager, high priority.
+ */
 export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate -mt-16 flex min-h-[88svh] items-center overflow-hidden pt-16"
+      className="hero-cut relative isolate -mt-16 flex min-h-svh flex-col justify-end overflow-hidden pt-16"
     >
       <img
         src={HERO_IMAGE.src}
@@ -16,38 +20,52 @@ export function HeroSection({ hero }: { hero: PublicContent['hero'] }) {
         sizes={HERO_IMAGE.sizes}
         alt=""
         fetchPriority="high"
-        className="absolute inset-0 -z-10 size-full object-cover"
+        className="absolute inset-0 -z-10 size-full object-cover object-[60%_center]"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-b from-bg/70 via-bg/60 to-bg"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/75 to-bg/35"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 hidden bg-linear-to-r from-bg/85 via-bg/30 to-transparent md:block"
       />
 
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
-        <img
-          src={LOGO_SRC}
-          alt=""
-          width={112}
-          height={112}
-          className="size-24 rounded-full shadow-brand sm:size-28"
-        />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-14 sm:px-6 sm:pb-20">
         <h1
           id="hero-title"
-          className="text-gold font-display text-4xl leading-tight font-extrabold sm:text-6xl"
+          className="hero-title max-w-4xl text-gold font-display text-[clamp(2.75rem,9vw,6rem)] leading-[0.95] font-extrabold tracking-[-0.01em] text-balance"
         >
           {hero.title}
         </h1>
-        <p className="max-w-xl text-base text-text/85 sm:text-lg">{hero.subtitle}</p>
-        <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-          <Link to="/agendar" className={buttonClasses({ size: 'lg', block: true })}>
-            {hero.ctaLabel}
-          </Link>
-          <Link
-            to="/agenda"
-            className={buttonClasses({ size: 'lg', variant: 'secondary', block: true })}
-          >
-            Ver horários livres
-          </Link>
+
+        {/* The razor line: full bleed, from the left edge of the screen to the right. */}
+        <div aria-hidden="true" className="relative mt-6 mb-3 ml-[calc(50%-50vw)] w-screen">
+          <div className="hero-line razor-line" />
+          <div className="hero-glint pointer-events-none absolute top-1/2 left-0 -mt-px h-[3px] w-24 -translate-x-full rounded-full bg-linear-to-r from-transparent via-white to-gold-from blur-[1px]" />
+        </div>
+        <p
+          aria-hidden="true"
+          className="hero-rise mb-8 text-right font-display text-xs tracking-[0.35em] text-primary/90 uppercase sm:text-sm"
+        >
+          Barba · Cabelo · Bigode
+        </p>
+
+        <div className="hero-rise flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <p className="max-w-md text-base leading-relaxed text-text/85 sm:text-lg">
+            {hero.subtitle}
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link to="/agendar" className={buttonClasses({ size: 'lg', block: true })}>
+              {hero.ctaLabel}
+            </Link>
+            <Link
+              to="/agenda"
+              className={buttonClasses({ size: 'lg', variant: 'secondary', block: true })}
+            >
+              Ver horários livres
+            </Link>
+          </div>
         </div>
       </div>
     </section>

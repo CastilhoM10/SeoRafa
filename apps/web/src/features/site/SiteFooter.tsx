@@ -9,10 +9,11 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/5 bg-bg-alt">
+    <footer className="bg-bg">
+      <div aria-hidden="true" className="razor-line" />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3 sm:px-6">
         <div className="flex flex-col gap-2">
-          <p className="text-gold font-display text-xl font-bold">SeoRafa</p>
+          <p className="text-gold font-display text-3xl font-extrabold">SeoRafa</p>
           <p className="text-muted">Barba, cabelo e bigode em Americana/SP.</p>
         </div>
 

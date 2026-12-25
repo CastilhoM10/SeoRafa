@@ -1,26 +1,34 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/components/ui';
 
+/**
+ * Section title on the razor line: the heading, then the gold line running to the edge,
+ * drawn as the section scrolls in. `aside` sits under the line, at the right (a short note
+ * or a link).
+ */
 export function SectionHeading({
   id,
-  eyebrow,
   children,
+  aside,
+  className,
 }: {
   id: string;
-  eyebrow?: string;
   children: ReactNode;
+  aside?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="mb-8 flex flex-col items-center gap-2 text-center">
-      {eyebrow && (
-        <p className="text-xs font-medium tracking-[0.25em] text-muted uppercase">{eyebrow}</p>
-      )}
-      <h2 id={id} className="text-gold font-display text-3xl font-bold sm:text-4xl">
-        {children}
-      </h2>
-      <span
-        aria-hidden="true"
-        className="mt-1 h-px w-16 bg-linear-to-r from-gold-from to-gold-to"
-      />
+    <div className={cn('mb-10 sm:mb-14', className)}>
+      <div className="flex items-end gap-5">
+        <h2
+          id={id}
+          className="text-gold font-display text-3xl leading-none font-bold text-balance sm:text-5xl"
+        >
+          {children}
+        </h2>
+        <span aria-hidden="true" data-draw className="razor-line mb-2 flex-1" />
+      </div>
+      {aside && <div className="mt-3 flex justify-end text-sm text-muted">{aside}</div>}
     </div>
   );
 }

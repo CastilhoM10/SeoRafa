@@ -47,7 +47,7 @@ export function SiteHeader() {
       className={cn(
         'sticky top-0 z-40 transition-[background-color,border-color] duration-200',
         solid
-          ? 'border-b border-white/5 bg-bg/90 backdrop-blur'
+          ? 'border-b border-primary/15 bg-bg/85 backdrop-blur-md'
           : 'border-b border-transparent bg-transparent',
       )}
     >
